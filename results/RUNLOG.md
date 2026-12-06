@@ -174,3 +174,61 @@ python scripts/eval_leap_policy.py --name leap_rl_L3_20261206-220200
   L3's statistics reproduce L3's E2 numbers exactly (0.306 s, 0.157 m, 0.075 m); L2's weights with L2's statistics give 0.307 / 0.157 / 0.077.
 
 **Verdict (owner):** pending.
+
+---
+
+## L4: RL fine-tune, actor unfrozen (2026-12-06) - run id `leap_rl_L4_20261206-220815`
+
+**What:** from L3 (L2's actor, warmed critic), actor and action noise now learn. Same env and leap weights as L3
+(flight / height / landing 5 / 20 / 20, leap in every episode, trigger in the valid windows). Learning rate 3e-5
+(Run R used 3e-4), target_kl 0.02, 1M steps, 8 envs, checkpoint every 100k steps.
+
+**Command:**
+```
+python src/train.py --config configs/leap_rl_config.yaml --init-from models/leap_rl_L3_20261206-220200_final.zip \
+  --set experiment_name=leap_rl_L4 --set algorithm.learning_rate=0.00003 --timesteps 1000000 --save-every 100000
+python scripts/eval_leap_policy.py --name leap_rl_L4_20261206-220815 [--tag <steps>_steps --sets E2 --modes combined]
+python scripts/eval_leap_policy.py --name leap_rl_L4_20261206-220815 --sets E2 --episodes 100 --modes combined --label n100
+```
+**Files:** `models/leap_rl_L4_20261206-220815_final.zip` (+ `_vecnormalize_final.pkl` and checkpoints every 100k steps),
+`results/leap_rl_L4_20261206-220815/` (config.yaml, progress.csv, reward_curve.png, summary.json, eval/).
+
+**Training** (`progress.csv`): 1,015,808 steps in 5.6 minutes. approx_kl about 0.01 per update, explained variance
+0.925-0.94, action noise std 0.226 to 0.225 (it hardly moved), mean raw episode reward 1111 to 1120 (final), mean
+episode length 487-500 (final 494.5, so fewer early ends than L3's 489).
+
+**Checkpoints on E2** (20 episodes, same seeds and triggers as the script; combined mode; script: 20/20, 0.307 s, 0.157 m, 0.076 m):
+every checkpoint from 100k to 1M steps had 20/20 success and 0 falls; airborne 0.303-0.308 s, rise 0.157-0.160 m,
+forward 0.071-0.077 m; at 1M steps 0.308 s, 0.160 m, 0.077 m, lowest upright 0.949 (`eval/E2_<steps>_steps.json`).
+
+**Final model vs script** (20 episodes each, `eval/E1.json`, `E2.json`; all four criteria met in both modes):
+
+| Set | Controller | Success | Falls | Airborne | Trunk rise | Forward | Lowest upright | Speed before / after |
+|---|---|---|---|---|---|---|---|---|
+| E1 | script | 20/20 | 0 | 0.283 s | 0.144 m | 0.022 m | 0.951 | 1.377 / 1.364 |
+| E1 | L4 chained | 20/20 | 0 | 0.287 s | 0.150 m | 0.028 m | 0.973 | 1.377 / 1.375 |
+| E1 | L4 combined | 20/20 | 0 | 0.290 s | 0.152 m | 0.034 m | 0.974 | 1.391 / 1.392 |
+| E2 | script | 20/20 | 0 | 0.307 s | 0.157 m | 0.076 m | 0.941 | 1.429 / 1.415 |
+| E2 | L4 chained | 20/20 | 0 | 0.305 s | 0.159 m | 0.072 m | 0.941 | 1.429 / 1.415 |
+| E2 | L4 combined | 20/20 | 0 | 0.308 s | 0.160 m | 0.077 m | 0.948 | 1.437 / 1.424 |
+
+**Larger test: E2 with 100 paired episodes** (seeds 2000-2099, `eval/E2_n100.json`; L2's is in
+`results/leap_clone_L2/eval/E2_n100.json`). Paired differences, mean (95 % confidence interval), episodes better / equal / worse:
+
+| | Airborne (s) | Trunk rise (m) | Forward (m) | Lowest upright |
+|---|---|---|---|---|
+| L4 minus script | +0.0002 (-0.0024 to +0.0028), 22/57/21 | **+0.0025 (+0.0012 to +0.0037), 80/2/18** | -0.0009 (-0.0041 to +0.0023), 50/2/48 | +0.0094 (+0.0019 to +0.0169), 49/15/36 |
+| L4 minus L2 | +0.0016 (-0.0010 to +0.0042), 24/59/17 | **+0.0027 (+0.0014 to +0.0039), 84/2/14** | -0.0006 (-0.0037 to +0.0026), 55/2/43 | +0.0076 (+0.0046 to +0.0105), 46/10/44 |
+| L2 minus script | -0.0014 (-0.0029 to +0.0001), 4/85/11 | -0.0002 (-0.0004 to +0.0001), 28/40/32 | -0.0004 (-0.0011 to +0.0004), 46/14/40 | +0.0018 (-0.0044 to +0.0081), 32/32/36 |
+
+Falls in the 100 episodes: script 1 (seed 2042, command 1.929 m/s, during the scripted part), L2 0, L4 0.
+
+**What this shows, honestly:**
+- Reliability held at every checkpoint (no falls on E1 or E2).
+- L4 beats the script on trunk rise by a small amount: +0.0025 m (about 1.6 %), consistent across episodes (80 of 100
+  better) but only 2.5 mm. Airborne time and forward distance are unchanged within the uncertainty.
+- The RL moved the policy only a little (learning rate 3e-5, action noise unchanged). So the learned leap is, in
+  practice, the script's leap with a very small height gain, not a different leap.
+- Script 1 fall vs learners 0 in 100 is one episode, not enough to claim better reliability.
+
+**Verdict (owner):** pending.

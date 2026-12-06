@@ -87,6 +87,8 @@ def main():
     parser.add_argument("--tag", default="final", help="final, or <steps>_steps for a saved checkpoint (e.g. 300000_steps)")
     parser.add_argument("--modes", nargs="+", default=["chained", "combined"], choices=["chained", "combined"])
     parser.add_argument("--episodes", type=int, default=20)
+    parser.add_argument("--label", default="", help="added to the output file names, e.g. n100 (so the 20-episode files are kept)")
+    parser.add_argument("--sets", nargs="+", default=["E1", "E2"], choices=["E1", "E2"], help="evaluation sets to run")
     args = parser.parse_args()
     env, run_r = load_run_r()
     learner = load_learner(args.name, args.tag)
@@ -95,7 +97,7 @@ def main():
     out_dir = ROOT / "results" / args.name / "eval"
     out_dir.mkdir(parents=True, exist_ok=True)
     all_ok = {}
-    for set_name, seed0 in (("E1", 0), ("E2", 2000)):
+    for set_name, seed0 in [x for x in (("E1", 0), ("E2", 2000)) if x[0] in args.sets]:
         starts = []
         for i in range(args.episodes):
             if set_name == "E1":
@@ -111,7 +113,7 @@ def main():
                 rows.append(leap_numbers(rec, c, env.dt))
             results[mode] = {"summary": summarize(rows), "per_episode": [{"seed": seed0 + i, "trigger_step": starts[i], **r}
                                                                          for i, r in enumerate(rows)]}
-        with open(out_dir / (f"{set_name}.json" if args.tag == "final" else f"{set_name}_{args.tag}.json"), "w") as f:
+        with open(out_dir / (f"{set_name}{'' if args.tag == 'final' else '_' + args.tag}{'_' + args.label if args.label else ''}.json"), "w") as f:
             json.dump({"name": args.name, "tag": args.tag, "set": set_name, "seeds": [seed0, seed0 + args.episodes - 1], **results}, f, indent=1)
         print(f"\n=== {set_name}: seeds {seed0}-{seed0 + args.episodes - 1}, {args.episodes} episodes, same seeds and triggers for all ===")
         keys = ["success", "falls", "falls_during", "falls_after", "flight_s", "rise_m", "length_m", "upright_min",
