@@ -105,3 +105,39 @@ python scripts/eval_leap_policy.py --name leap_clone_L2                    # abo
   seeds is not tested yet.
 
 **Verdict (owner):** accepted. Moving on to Step C (RL fine-tune).
+
+---
+
+## Step C.0: size of the leap rewards (measurement, no training) (2026-12-06)
+
+**What:** L2 rolled in the RL env (`configs/leap_rl_config.yaml`: leap in every episode, trigger in the valid
+phase windows, 500-step episodes) with the three leap weights set to 1.0, so the logged values are raw. 20 episodes,
+seeds 3000-3019 (never used in recording or evaluation). Control = the same network with the clock forced to 0 (it
+just keeps running through the same window). Command: `python scripts/measure_leap_rewards.py --name leap_clone_L2`.
+Numbers: `results/leap_clone_L2/reward_sizes.json`.
+
+| Mean over 20 episodes | L2 leaping | Control (running) |
+|---|---|---|
+| Falls | 0 | 0 |
+| leap_flight (airborne steps in the 66-step window) | 17.05 | 1.10 (trot gaps) |
+| leap_height (sum of metres above 0.30) | 1.605 | 0 |
+| leap_landing (paid once) | 1.0 | 0 |
+| tracking_lin_vel summed over the window | 6.57 | 64.09 |
+| all other terms summed over the window | 17.40 | 78.27 |
+| episode reward (leap weights = 1) | 1071.64 | 1145.97 |
+
+**Findings**
+- A leaping robot earns less ordinary reward than a running one: the script's 1 s hold slows it. Opportunity cost of
+  leaping = 1145.97 - (1071.64 - 19.66 leap terms) = 93.99 per episode. A leap bonus below that makes PPO prefer not
+  leaping (the old S/T weights 2 / 10 / 20 give 70.2, so net -23.8).
+- Candidate weights (flight / height / landing), bonus and net vs not leaping: 5 / 20 / 20 gives 137.4 (+43.4);
+  10 / 20 / 20 gives 222.6 (+128.6).
+- `leap_flight` counts ALL airborne steps in the window, including landing bounces: 17.05 steps (0.341 s) vs the
+  longest single airborne stretch of about 0.307 s used as the success measure. A repeated hop could raise it, so
+  every RL run is checked on the longest stretch (eval_leap_policy.py) and for falls.
+
+**Code added for Step C (default off, Run R unchanged):** `leap_clock` and `leap_phase_windows` in
+`src/envs/quadruped_env.py`; `algorithm.freeze_actor_steps` and `algorithm.fix_last_input_stats` in `src/train.py`;
+`configs/leap_rl_config.yaml`; `scripts/check_leap_env.py` (4/4 checks pass); `scripts/check_env.py` still 5/5
+(Run R +1.359 m/s, 0 falls). Smoke run (32,768 steps, actor frozen): actor weights identical to L2 (max difference
+0), only the critic changed, clock statistics stayed at mean 0 / variance 1.

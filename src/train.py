@@ -48,7 +48,7 @@ import numpy as np
 import torch
 import yaml
 from stable_baselines3 import PPO
-from stable_baselines3.common.callbacks import CheckpointCallback
+from stable_baselines3.common.callbacks import BaseCallback, CheckpointCallback
 from stable_baselines3.common.env_util import make_vec_env
 from stable_baselines3.common.logger import configure
 from stable_baselines3.common.vec_env import SubprocVecEnv, VecNormalize
@@ -252,6 +252,59 @@ def load_parent(checkpoint, cfg):
     return weights, parent_norm, record
 
 
+class FreezeActorCallback(BaseCallback):
+    """Critic warm-up: for the first `steps` timesteps only the critic (value network) learns.
+
+    The actor (policy net, action net) and the action noise (log_std) are frozen, so the policy is exactly the
+    parent's until the critic has learned the new rewards. Then they are unfrozen. Used with algorithm.freeze_actor_steps.
+    """
+
+    def __init__(self, steps):
+        super().__init__()
+        self.steps, self.frozen = steps, False
+
+    def _actor_params(self):
+        p = self.model.policy
+        return [*p.mlp_extractor.policy_net.parameters(), *p.action_net.parameters(), p.log_std]
+
+    def _on_training_start(self):
+        for param in self._actor_params():
+            param.requires_grad_(False)
+        self.frozen = True
+        print(f"Critic warm-up: actor and action noise frozen for the first {self.steps} timesteps")
+
+    def _on_step(self):
+        if self.frozen and self.num_timesteps >= self.steps:
+            for param in self._actor_params():
+                param.requires_grad_(True)
+            self.frozen = False
+            print(f"Critic warm-up done at timestep {self.num_timesteps}: actor unfrozen")
+        return True
+
+
+def reset_last_input_stats(venv):
+    """Put the last observation input's VecNormalize statistics back to mean 0, variance 1."""
+    venv.obs_rms.mean[-1] = 0.0
+    venv.obs_rms.var[-1] = 1.0
+
+
+class FixLastInputStatsCallback(BaseCallback):
+    """Keep the last input's (the leap clock's) normalization at mean 0 / variance 1, as the parent was trained with.
+
+    VecNormalize updates all inputs' statistics while training; the parent (leap clone) saw the clock unnormalized.
+    The statistics are reset after every rollout. Used with algorithm.fix_last_input_stats.
+    """
+
+    def _on_training_start(self):
+        reset_last_input_stats(self.training_env)
+
+    def _on_rollout_end(self):
+        reset_last_input_stats(self.training_env)
+
+    def _on_step(self):
+        return True
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", default="configs/train_config.yaml")
@@ -360,9 +413,15 @@ def main():
         save_vecnormalize=True,
     )
 
+    callbacks = [checkpoint]
+    if algo.get("freeze_actor_steps", 0) > 0:  # optional, off by default
+        callbacks.append(FreezeActorCallback(algo["freeze_actor_steps"]))
+    if algo.get("fix_last_input_stats", False):  # optional, off by default
+        callbacks.append(FixLastInputStatsCallback())
+
     status, t0 = "completed", time.perf_counter()
     try:
-        model.learn(total_timesteps=algo["total_timesteps"], callback=checkpoint)
+        model.learn(total_timesteps=algo["total_timesteps"], callback=callbacks)
     except KeyboardInterrupt:
         status = "interrupted"
         print("Interrupted: saving what we have.")
@@ -370,6 +429,8 @@ def main():
 
     final_model = save_dir / f"{run_id}_final.zip"
     final_stats = save_dir / f"{run_id}_vecnormalize_final.pkl"
+    if algo.get("fix_last_input_stats", False):
+        reset_last_input_stats(venv)
     model.save(final_model)
     venv.save(str(final_stats))
     venv.close()
