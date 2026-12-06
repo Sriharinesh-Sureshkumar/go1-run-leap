@@ -20,11 +20,11 @@
   "episodes": 20,
   "heading_change_deg_mean": 4.64
  },
- "leap_rl_L5_20261206-223120": {
-  "speed_mean": 1.438,
-  "speed_error_mean": 0.079,
+ "leap_flag_F1": {
+  "speed_mean": 1.322,
+  "speed_error_mean": 0.056,
   "falls": 0,
   "episodes": 20,
-  "heading_change_deg_mean": 14.05
+  "heading_change_deg_mean": 1.52
  }
 }

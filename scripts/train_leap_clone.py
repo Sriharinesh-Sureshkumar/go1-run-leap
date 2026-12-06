@@ -58,6 +58,15 @@ def leap_clock(rel_step):
     return np.where((rel >= 0) & (rel < SCRIPT_STEPS), (rel + 1) / SCRIPT_STEPS, 0.0).astype(np.float32)
 
 
+def leap_input(rel_step, mode="clock"):
+    """The extra network input. clock: as leap_clock. pulse (flag-only, B2): 1.0 on the first leap step (rel_step 0) only, else 0."""
+    if mode == "clock":
+        return leap_clock(rel_step)
+    if mode == "pulse":
+        return (np.asarray(rel_step) == 0).astype(np.float32)
+    raise ValueError(mode)
+
+
 def build_extended(run_r):
     """A new PPO with 51 inputs: Run R's weights, plus zero weights for the clock in actor and critic."""
     venv = DummyVecEnv([lambda: DummyEnv(51)])
@@ -101,6 +110,8 @@ def main():
     parser.add_argument("--batch", type=int, default=512)
     parser.add_argument("--lr", type=float, default=1e-3)
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--input-mode", default="clock", choices=["clock", "pulse"],
+                        help="clock = leap clock (L1-L5); pulse = flag-only: 1 on the first leap step, 0 otherwise")
     args = parser.parse_args()
     torch.set_num_threads(4)
     torch.manual_seed(args.seed)
@@ -113,7 +124,7 @@ def main():
     obs, label, rel, episode = d["obs"], d["label"], d["rel_step"].astype(int), d["episode"]
     norm = np.clip((obs - stats.obs_rms.mean) / np.sqrt(stats.obs_rms.var + stats.epsilon),
                    -stats.clip_obs, stats.clip_obs).astype(np.float32)
-    clock = leap_clock(rel)
+    clock = leap_input(rel, args.input_mode)
     x = torch.from_numpy(np.concatenate([norm, clock[:, None]], axis=1))
     y = torch.from_numpy(label)
     stage = np.where(rel < 0, 0, np.where(rel < 8, 1, np.where(rel < 16, 2, np.where(rel < SCRIPT_STEPS, 3, 4))))
@@ -187,7 +198,7 @@ def main():
         w = csv.DictWriter(f, fieldnames=list(log[0])); w.writeheader(); w.writerows(log)
     with open(rdir / "config.json", "w") as f:
         json.dump({"name": args.name, "start_from": str(RUN_R_ZIP.relative_to(ROOT)), "data": args.data,
-                   "inputs": 51, "new_input": "leap clock", "loss": "MSE of action clipped to [-1,1] vs clean label",
+                   "inputs": 51, "input_mode": args.input_mode, "new_input": "leap clock" if args.input_mode == "clock" else "leap flag (1 on first leap step only)", "loss": "MSE of action clipped to [-1,1] vs clean label",
                    "optimizer": "Adam", "lr": args.lr, "batch": args.batch, "epochs": args.epochs, "seed": args.seed,
                    "val_split": "episodes with index % 5 == 0", "best_epoch": best_epoch,
                    "identity_check_max_abs_action_diff": d_act, "identity_check_max_abs_value_diff": d_val,

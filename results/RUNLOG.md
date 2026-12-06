@@ -308,3 +308,41 @@ ROADMAP and CLAUDE.md updated.
 secrets, e-mail, roll numbers and links to the old repo found nothing; `scripts/check_env.py --quick` 3/3 pass.
 
 **Verdict (owner):** pending.
+
+---
+
+## F1 - flag-only imitation: a one-step "leap now" pulse instead of the clock (2026-12-07)
+
+**What:** same as L2 (Run R's network + ONE extra input with zero-start weights, same data `demos_v1.npz`, same loss,
+same split, same seed, 200 epochs) but the extra input is a **pulse**: 1.0 on the first leap step only, 0 on all other steps
+(owner's choice B2). The network gets no progress counter, so it has to tell crouch / push / landing apart from its own joint
+positions and velocities. I had said beforehand that this would "almost certainly" fail; it did not.
+**Command:** `python scripts/train_leap_clone.py --name leap_flag_F1 --epochs 200 --input-mode pulse` (161 s), then
+`python scripts/eval_leap_policy.py --name leap_flag_F1`. Added `--input-mode` to `train_leap_clone.py` and `leap_input()`;
+`eval_leap_policy.py` reads `input_mode` from `results/<name>/config.json` (old clock models: default clock, unchanged).
+**Files:** `models/leap_flag_F1_final.zip`, `models/leap_flag_F1_vecnormalize_final.pkl`, `results/leap_flag_F1/`
+(`config.json`, `train_log.csv`, `eval/E1.json`, `eval/E2.json`, `eval/E2_n100.json`, `eval/chain_final.json`).
+
+**Numbers** (validation loss best epoch 153: 0.00170 vs L2 0.00064; crouch 0.00791 vs L2 0.01008).
+Simulator, 20 episodes per set (`eval/E1.json`, `E2.json`): **all four criteria met** on E1 and E2, chained and combined
+(E1 0.280 s / 0.144 m, E2 combined 0.303 s / 0.156 m vs script 0.307 s / 0.157 m).
+
+100 paired E2 episodes (`eval/E2_n100.json`), F1 combined minus script (95 % CI, episodes better/equal/worse):
+airborne -0.0038 s (-0.0055 to -0.0021), 2/77/21; rise -0.0019 m (-0.0028 to -0.0009), 14/27/59;
+forward -0.0030 m (-0.0046 to -0.0014), 29/13/58. F1 minus L2: rise -0.0017 m, forward -0.0026 m, airborne -0.0024 s (all small, all worse).
+Falls in 100: script 1 (seed 2042, during the scripted part), F1 1 (the same seed 2042, command 1.929 m/s, after the leap, chained and combined).
+
+Run -> leap -> run, 100 episodes, 10 s after (`eval/chain_final.json`): minimum goal 100/100 for script, chained and combined;
+heading change 6.68 / 7.17 / 7.27 deg; speed error 0.059 / 0.057 / 0.070 m/s; worst lowest-uprightness 0.914 / 0.920 / 0.913.
+
+Running with no leap (`results/running_drift.json`): F1 1.322 m/s, |error| 0.056, 0/20 falls, heading 1.52 deg
+(Run R 1.359 / 0.019 / 1.66 deg; L2 1.363 / 0.018 / 1.68 deg). Its running is a little slower and less accurate than Run R's.
+
+**What this shows, honestly:**
+- A one-step "leap now" signal is enough for imitation: the network finds the stage of the leap from its own state.
+  It matches the script (all criteria met), but a hair worse than the clock version (about 2 mm lower, 3 mm shorter).
+- It is closer to a "command" than the clock: the trigger is still given from outside (one step), nothing else is.
+- Not tested: why it works (likely the crouched poses are easy to tell apart from running; not proven), other seeds, noise.
+- Not RL fine-tuned yet.
+
+**Verdict (owner):** pending.

@@ -1,0 +1,34 @@
+{
+  "name": "leap_flag_F1",
+  "start_from": "running/model/ppo_flat_terrain_20261204-201155_final.zip",
+  "data": "data/leap_demos/demos_v1.npz",
+  "inputs": 51,
+  "input_mode": "pulse",
+  "new_input": "leap flag (1 on first leap step only)",
+  "loss": "MSE of action clipped to [-1,1] vs clean label",
+  "optimizer": "Adam",
+  "lr": 0.001,
+  "batch": 512,
+  "epochs": 200,
+  "seed": 0,
+  "val_split": "episodes with index % 5 == 0",
+  "best_epoch": 153,
+  "identity_check_max_abs_action_diff": 0.0,
+  "identity_check_max_abs_value_diff": 0.0,
+  "val_loss_run_r_start": {
+    "all": 0.21325084567070007,
+    "run_before": 9.398212561645674e-15,
+    "crouch": 1.4633196592330933,
+    "push": 1.837165117263794,
+    "hold": 0.6064168810844421,
+    "run_after": 1.0242485028524873e-14
+  },
+  "val_loss_best": {
+    "all": 0.0017019201768562198,
+    "run_before": 0.0001848033134592697,
+    "crouch": 0.00790631677955389,
+    "push": 0.004624747671186924,
+    "hold": 0.0018275551265105605,
+    "run_after": 0.002426041755825281
+  }
+}

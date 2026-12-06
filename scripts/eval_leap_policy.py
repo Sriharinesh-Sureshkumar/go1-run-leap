@@ -32,7 +32,7 @@ sys.path.insert(0, str(ROOT / "leap"))
 from record_leap_demos import (CROUCH, CROUCH_STEPS, HOLD, HOLD_STEPS, PUSH, PUSH_STEPS,  # noqa: E402
                                load_run_r, random_trigger, run_episode)
 from scripted_leap import TimedLeap, leap_numbers, start_step  # noqa: E402
-from train_leap_clone import DummyEnv, leap_clock  # noqa: E402
+from train_leap_clone import DummyEnv, leap_clock, leap_input  # noqa: E402
 
 
 def load_learner(name, tag="final"):
@@ -43,11 +43,15 @@ def load_learner(name, tag="final"):
     norm = VecNormalize.load(str(ROOT / "models" / f"{name}_vecnormalize_{tag}.pkl"), DummyVecEnv([lambda: DummyEnv(51)]))
     norm.training = False
 
+    cfg = ROOT / "results" / name / "config.json"
+    mode = json.load(open(cfg)).get("input_mode", "clock") if cfg.exists() else "clock"
+
     def act(obs, clock):
         x = np.concatenate([obs, [clock]]).astype(np.float32)
         action, _ = model.predict(norm.normalize_obs(x), deterministic=True)
         return action
 
+    act.input_mode = mode
     return act
 
 
@@ -62,10 +66,11 @@ class LearnedCtrl:
         return self._t.stage(step)
 
     def action(self, obs, step):
-        clock = float(leap_clock(step - self.start))
+        clock = float(leap_clock(step - self.start))  # defines the leap window (66 steps), whatever the network input is
         if clock == 0.0 and self.mode == "chained":
             return self.run_r(obs)
-        return self.learner(obs, clock)
+        value = float(leap_input(step - self.start, getattr(self.learner, "input_mode", "clock"))) if clock != 0.0 else 0.0
+        return self.learner(obs, value)
 
 
 def summarize(rows):
