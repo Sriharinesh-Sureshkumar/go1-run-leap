@@ -104,4 +104,4 @@ python scripts/eval_leap_policy.py --name leap_clone_L2                    # abo
 - Evaluated without action noise, 20 episodes per set, one trained network (seed 0). Robustness to noise and other
   seeds is not tested yet.
 
-**Verdict (owner):** pending.
+**Verdict (owner):** accepted. Moving on to Step C (RL fine-tune).
