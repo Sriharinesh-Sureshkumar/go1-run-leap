@@ -232,3 +232,34 @@ Falls in the 100 episodes: script 1 (seed 2042, command 1.929 m/s, during the sc
 - Script 1 fall vs learners 0 in 100 is one episode, not enough to claim better reliability.
 
 **Verdict (owner):** pending.
+
+## L5 - stronger RL from L4 (`leap_rl_L5_20261206-223120`)
+
+**Settings:** start from L4 final (`--init-from`), `configs/leap_rl_config.yaml`, learning rate 1e-4 (L4: 3e-5), 2,000,000 steps
+(11.3 min), checkpoint every 200k, clock statistics fixed, same reward (leap_flight 5 / leap_height 20 / leap_landing 20).
+Final ep_rew_mean 1127.7, ep_len_mean 490.6, action noise std 0.226 -> 0.220.
+
+**Checkpoints (E2, 20 episodes, combined mode):** every checkpoint 20/20, 0 falls. Trunk rise grew from 0.162 to 0.168 m, forward
+from 0.073 to 0.092 m, speed after from 1.424 to 1.484 m/s; lowest upright fell to 0.899 at 2M. Final: E1 and E2 all four criteria met.
+
+**100 paired E2 episodes (seeds 2000-2099), minus the script:**
+
+| Mode | Airborne (s) | Trunk rise (m) | Forward (m) | Falls / 100 |
+|---|---|---|---|---|
+| combined (L5 everywhere) | +0.0012 (n.s.) | +0.0111 | +0.0104 | 0 (script 1) |
+| chained (Run R outside the leap) | +0.0010 (-0.0020 to +0.0040) | +0.0114 (+0.0095 to +0.0132), 85/0/15 | -0.0054 (-0.0085 to -0.0024), 37/4/59 | 2 (script 1, L4 0) |
+
+Chained, L5 minus L4: airborne +0.0036, rise +0.0097 (92/0/8), forward -0.0022, lowest upright -0.0110 (worse in 81 of 100).
+Chained L4 minus script: rise +0.0016, forward -0.0032, 0 falls. Success (>= 0.2 s, no fall): script 99, L4 100, L5 98.
+Worst lowest-upright in one episode: script 0.484, L4 0.764, L5 0.469.
+
+**Running drift (`scripts/check_running_drift.py`, `results/running_drift.json`, clock = 0, no leap, 20 episodes):**
+Run R 1.359 m/s, |error| 0.019, 0 falls, heading 1.66 deg; L2 1.363 / 0.018 / 0 / 1.68; L4 1.371 / 0.023 / 0 / 4.64;
+**L5 1.438 / 0.079 / 0 / 14.05**. So L5's running got worse (faster than commanded, drifts sideways).
+
+**What this shows, honestly:**
+- Combined-mode gains are confounded: L5 also runs faster before the leap (1.50 vs 1.43 m/s on E2), which helps height and distance.
+- The clean comparison (chained) shows a taller leap (+1.1 cm) but a shorter one forward (-5 mm), and a bit less safe (2 falls vs 0 for L4).
+- L5 is a trade-off, not a clear improvement over L4. L4 is the safer, smaller gain.
+
+**Verdict (owner):** pending.

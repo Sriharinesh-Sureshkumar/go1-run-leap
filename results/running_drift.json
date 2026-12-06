@@ -1,0 +1,30 @@
+{
+ "Run R": {
+  "speed_mean": 1.359,
+  "speed_error_mean": 0.019,
+  "falls": 0,
+  "episodes": 20,
+  "heading_change_deg_mean": 1.66
+ },
+ "leap_clone_L2": {
+  "speed_mean": 1.363,
+  "speed_error_mean": 0.018,
+  "falls": 0,
+  "episodes": 20,
+  "heading_change_deg_mean": 1.68
+ },
+ "leap_rl_L4_20261206-220815": {
+  "speed_mean": 1.371,
+  "speed_error_mean": 0.023,
+  "falls": 0,
+  "episodes": 20,
+  "heading_change_deg_mean": 4.64
+ },
+ "leap_rl_L5_20261206-223120": {
+  "speed_mean": 1.438,
+  "speed_error_mean": 0.079,
+  "falls": 0,
+  "episodes": 20,
+  "heading_change_deg_mean": 14.05
+ }
+}
