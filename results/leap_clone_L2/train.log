@@ -1,0 +1,49 @@
+identity check on 20000 samples with random clock: max |action difference| 0.00e+00, max |value difference| 0.00e+00
+train 127277 samples (480 episodes), val 31920 samples (120 episodes)
+epoch 0 (= Run R): val loss 0.21325 | run_before 0.00000 crouch 1.46332 push 1.83717 hold 0.60642 run_after 0.00000
+/home/benirbat/robot-autonomy/go1-run-leap/scripts/train_leap_clone.py:166: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  tot += float(loss) * len(b)
+epoch 1: train 0.02701 | val 0.01183 | run_before 0.00095 crouch 0.18727 push 0.04554 hold 0.00931 run_after 0.00723 | 1 s
+epoch 5: train 0.00721 | val 0.00724 | run_before 0.00058 crouch 0.17308 push 0.00576 hold 0.00344 run_after 0.00266 | 5 s
+epoch 10: train 0.00624 | val 0.00642 | run_before 0.00072 crouch 0.16073 push 0.00909 hold 0.00167 run_after 0.00193 | 12 s
+epoch 15: train 0.00588 | val 0.00625 | run_before 0.00074 crouch 0.15921 push 0.00912 hold 0.00149 run_after 0.00168 | 17 s
+epoch 20: train 0.00571 | val 0.00581 | run_before 0.00046 crouch 0.15770 push 0.00764 hold 0.00101 run_after 0.00126 | 21 s
+epoch 25: train 0.00560 | val 0.00558 | run_before 0.00035 crouch 0.15761 push 0.00653 hold 0.00060 run_after 0.00107 | 26 s
+epoch 30: train 0.00540 | val 0.00565 | run_before 0.00061 crouch 0.15519 push 0.00389 hold 0.00073 run_after 0.00132 | 30 s
+epoch 35: train 0.00531 | val 0.00534 | run_before 0.00090 crouch 0.13655 push 0.00891 hold 0.00056 run_after 0.00140 | 34 s
+epoch 40: train 0.00378 | val 0.00387 | run_before 0.00073 crouch 0.09397 push 0.00222 hold 0.00075 run_after 0.00150 | 39 s
+epoch 45: train 0.00178 | val 0.00197 | run_before 0.00092 crouch 0.02798 push 0.00386 hold 0.00031 run_after 0.00162 | 43 s
+epoch 50: train 0.00118 | val 0.00156 | run_before 0.00073 crouch 0.02113 push 0.00175 hold 0.00021 run_after 0.00149 | 51 s
+epoch 55: train 0.00104 | val 0.00110 | run_before 0.00030 crouch 0.01367 push 0.00420 hold 0.00024 run_after 0.00107 | 55 s
+epoch 60: train 0.00094 | val 0.00105 | run_before 0.00034 crouch 0.01505 push 0.00224 hold 0.00018 run_after 0.00098 | 60 s
+epoch 65: train 0.00092 | val 0.00107 | run_before 0.00027 crouch 0.01777 push 0.00107 hold 0.00030 run_after 0.00091 | 64 s
+epoch 70: train 0.00084 | val 0.00090 | run_before 0.00023 crouch 0.01381 push 0.00232 hold 0.00012 run_after 0.00081 | 69 s
+epoch 75: train 0.00075 | val 0.00089 | run_before 0.00019 crouch 0.01425 push 0.00304 hold 0.00011 run_after 0.00075 | 73 s
+epoch 80: train 0.00083 | val 0.00095 | run_before 0.00026 crouch 0.01601 push 0.00144 hold 0.00012 run_after 0.00081 | 77 s
+epoch 85: train 0.00083 | val 0.00082 | run_before 0.00016 crouch 0.01441 push 0.00161 hold 0.00009 run_after 0.00070 | 84 s
+epoch 90: train 0.00072 | val 0.00133 | run_before 0.00022 crouch 0.02975 push 0.00138 hold 0.00010 run_after 0.00079 | 89 s
+epoch 95: train 0.00074 | val 0.00089 | run_before 0.00028 crouch 0.01349 push 0.00168 hold 0.00015 run_after 0.00081 | 93 s
+epoch 100: train 0.00070 | val 0.00085 | run_before 0.00018 crouch 0.01413 push 0.00121 hold 0.00032 run_after 0.00069 | 97 s
+epoch 105: train 0.00073 | val 0.00081 | run_before 0.00017 crouch 0.01036 push 0.00276 hold 0.00044 run_after 0.00071 | 102 s
+epoch 110: train 0.00066 | val 0.00082 | run_before 0.00017 crouch 0.01300 push 0.00264 hold 0.00018 run_after 0.00066 | 106 s
+epoch 115: train 0.00074 | val 0.00114 | run_before 0.00026 crouch 0.02217 push 0.00121 hold 0.00014 run_after 0.00082 | 111 s
+epoch 120: train 0.00066 | val 0.00134 | run_before 0.00027 crouch 0.02899 push 0.00097 hold 0.00016 run_after 0.00082 | 115 s
+epoch 125: train 0.00060 | val 0.00108 | run_before 0.00034 crouch 0.01186 push 0.00437 hold 0.00062 run_after 0.00093 | 122 s
+epoch 130: train 0.00058 | val 0.00073 | run_before 0.00015 crouch 0.01084 push 0.00336 hold 0.00007 run_after 0.00063 | 127 s
+epoch 135: train 0.00074 | val 0.00074 | run_before 0.00011 crouch 0.01418 push 0.00181 hold 0.00006 run_after 0.00054 | 131 s
+epoch 140: train 0.00056 | val 0.00072 | run_before 0.00015 crouch 0.01184 push 0.00279 hold 0.00005 run_after 0.00057 | 136 s
+epoch 145: train 0.00064 | val 0.00077 | run_before 0.00019 crouch 0.01228 push 0.00190 hold 0.00009 run_after 0.00068 | 140 s
+epoch 150: train 0.00064 | val 0.00142 | run_before 0.00028 crouch 0.00823 push 0.02381 hold 0.00008 run_after 0.00090 | 145 s
+epoch 155: train 0.00056 | val 0.00083 | run_before 0.00015 crouch 0.01638 push 0.00133 hold 0.00006 run_after 0.00060 | 149 s
+epoch 160: train 0.00055 | val 0.00072 | run_before 0.00016 crouch 0.01166 push 0.00240 hold 0.00010 run_after 0.00059 | 157 s
+epoch 165: train 0.00054 | val 0.00071 | run_before 0.00009 crouch 0.01399 push 0.00141 hold 0.00006 run_after 0.00052 | 162 s
+epoch 170: train 0.00053 | val 0.00082 | run_before 0.00013 crouch 0.01736 push 0.00099 hold 0.00007 run_after 0.00055 | 166 s
+epoch 175: train 0.00051 | val 0.00073 | run_before 0.00011 crouch 0.01470 push 0.00125 hold 0.00005 run_after 0.00052 | 171 s
+epoch 180: train 0.00051 | val 0.00076 | run_before 0.00010 crouch 0.01503 push 0.00127 hold 0.00016 run_after 0.00053 | 175 s
+epoch 185: train 0.00053 | val 0.00076 | run_before 0.00013 crouch 0.01508 push 0.00171 hold 0.00004 run_after 0.00052 | 180 s
+epoch 190: train 0.00054 | val 0.00073 | run_before 0.00010 crouch 0.01511 push 0.00113 hold 0.00004 run_after 0.00051 | 184 s
+epoch 195: train 0.00051 | val 0.00070 | run_before 0.00013 crouch 0.01270 push 0.00167 hold 0.00006 run_after 0.00054 | 192 s
+epoch 200: train 0.00057 | val 0.00082 | run_before 0.00013 crouch 0.01741 push 0.00113 hold 0.00007 run_after 0.00053 | 197 s
+best epoch 194: val loss 0.00064 | run_before 0.00010 crouch 0.01008 push 0.00324 hold 0.00004 run_after 0.00052
+saved models/leap_clone_L2_final.zip, models/leap_clone_L2_vecnormalize_final.pkl, results/leap_clone_L2/

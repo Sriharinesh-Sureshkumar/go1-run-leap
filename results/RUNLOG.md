@@ -58,4 +58,50 @@ Criteria (B.1 proposal): all four met on E1 (chained and combined). On E2 criter
 - Likely reason (plausible, not proven): the network must switch from "run" to "crouch" on a clock change of only
   0.015, and 40 epochs were not enough (crouch loss still falling).
 
+**Verdict (owner):** not good enough on E2. Chose Option 1 (train longer, 200 epochs) for the next run: L2.
+
+---
+
+## L2: L1 recipe, trained longer (200 epochs) (2026-12-06)
+
+**What:** identical to L1 (same network, same data `data/leap_demos/demos_v1.npz`, same loss, same validation split,
+same seed) except 200 epochs instead of 40. Reason: L1's crouch loss was still falling when it stopped, and its
+failures came from a weak first crouch step. No other change.
+
+**Settings** (`results/leap_clone_L2/config.json`): Adam, lr 0.001, batch 512, 200 epochs, seed 0, best-validation
+weights kept (epoch 194).
+
+**Commands:**
+```
+python scripts/train_leap_clone.py --name leap_clone_L2 --epochs 200      # about 3.5 minutes
+python scripts/eval_leap_policy.py --name leap_clone_L2                    # about 45 s
+```
+**Files:** `models/leap_clone_L2_final.zip`, `models/leap_clone_L2_vecnormalize_final.pkl`,
+`results/leap_clone_L2/` (`train.log`, `train_log.csv`, `config.json`, `eval/E1.json`, `eval/E2.json`).
+
+**Checks and numbers**
+- Identity check (`train.log`): extended network equals Run R before training (max difference 0, actor and critic).
+- Validation loss (`config.json`, `train_log.csv`): L1 0.00387 to L2 0.00064 (best epoch 194). Crouch stage:
+  L1 0.09397 to L2 0.01008.
+- Simulator, same sets and protocol as L1 (`results/leap_clone_L2/eval/E1.json`, `E2.json`):
+
+| Set | Controller | Success | Falls | Airborne (s) | Trunk rise (m) | Forward (m) | Lowest upright | Speed after (m/s) |
+|---|---|---|---|---|---|---|---|---|
+| E1 | script | 20/20 | 0 | 0.283 | 0.144 | 0.022 | 0.951 | 1.364 |
+| E1 | L2 chained | 20/20 | 0 | 0.278 | 0.145 | 0.022 | 0.945 | 1.355 |
+| E1 | L2 combined | 20/20 | 0 | 0.278 | 0.145 | 0.023 | 0.942 | 1.348 |
+| E2 | script | 20/20 | 0 | 0.307 | 0.157 | 0.076 | 0.941 | 1.415 |
+| E2 | L2 chained | 20/20 | 0 | 0.307 | 0.157 | 0.075 | 0.940 | 1.413 |
+| E2 | L2 combined | 20/20 | 0 | 0.307 | 0.157 | 0.077 | 0.944 | 1.414 |
+
+**Criteria (B.1 proposal):** all four met on E1 and E2, in chained and combined mode (`eval_leap_policy.py` prints
+"ALL CRITERIA MET: True").
+
+**What this does and does not show:**
+- A neural network (Run R's network plus the leap-clock input) now produces the leap, copying the script's
+  motion; in this step it matches the script, it does not beat it. Beating it is the RL step (C).
+- The trigger (when to start) and the leap clock still come from outside the network.
+- Evaluated without action noise, 20 episodes per set, one trained network (seed 0). Robustness to noise and other
+  seeds is not tested yet.
+
 **Verdict (owner):** pending.
