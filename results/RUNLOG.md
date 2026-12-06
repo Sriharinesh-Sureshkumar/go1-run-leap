@@ -263,3 +263,30 @@ Run R 1.359 m/s, |error| 0.019, 0 falls, heading 1.66 deg; L2 1.363 / 0.018 / 0 
 - L5 is a trade-off, not a clear improvement over L4. L4 is the safer, smaller gain.
 
 **Verdict (owner):** pending.
+
+## D1 - run -> leap -> run chain, L4 (`scripts/eval_leap_chain.py`)
+
+**Settings:** model `leap_rl_L4_20261206-220815` (final), no training. 100 episodes, seeds 2000-2099, leap trigger at a random valid gait
+phase 4.0-7.5 s, then 500 control steps (10 s) after the leap ends. Same seeds and triggers for script, chained and combined.
+**Command:** `python scripts/eval_leap_chain.py --name leap_rl_L4_20261206-220815 --episodes 100`
+**Output:** `results/leap_rl_L4_20261206-220815/eval/chain_final.json`, log `logs/D_chain_L4.log` (git-ignored).
+
+| 100 episodes | script | L4 chained | L4 combined |
+|---|---|---|---|
+| Leaps OK (>= 0.2 s airborne, no fall) | 100 | 100 | 100 |
+| Falls in the whole episode | 0 | 0 | 0 |
+| **Minimum goal (leap + standing 10 s after)** | **100** | **100** | **100** |
+| Lowest uprightness in the 10 s after (worst episode) | 0.914 | 0.981 | 0.978 |
+| Speed, first 2 s after the leap / whole 10 s window (m/s) | 1.211 (2 s) / 1.413 (10 s) | 1.235 / 1.418 | 1.254 / 1.426 |
+| Speed error vs command, 10 s window (m/s) | 0.059 | 0.054 | 0.048 |
+| Heading change, end of leap to 10 s after (deg) | 6.68 | 4.70 | 4.09 |
+| Trot timing score, 10 s window | 0.969 | 0.971 | 0.969 |
+
+(Numbers are means over the 100 episodes except the worst-episode row; no confidence intervals computed for this table.)
+
+**What this shows, honestly:**
+- Minimum goal met by L4 in 100 of 100 episodes in both modes: it runs, leaps, lands and keeps running upright for 10 s.
+- The run after the leap is as good as the script's: speed recovers to about the command, gait score the same, heading drift not larger (smaller in these means).
+- L4 is not "better than the script" in any way that matters here; it matches it. The trigger and the clock still come from outside the network.
+
+**Verdict (owner):** pending.
