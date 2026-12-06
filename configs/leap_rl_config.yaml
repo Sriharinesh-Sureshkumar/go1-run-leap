@@ -67,10 +67,11 @@ env:
     trot_timing: 1.5
     foot_clearance: 0.05
     heading_hold: 0.0
-    # Leap terms: weights are placeholders (1.0) until the sizes are measured (scripts/measure_leap_rewards.py)
-    leap_flight: 1.0
-    leap_height: 1.0
-    leap_landing: 1.0
+    # Leap terms: weights chosen after measuring the reward sizes (results/leap_clone_L2/reward_sizes.json, RUNLOG 'Step C.0'):
+    # a leaping robot earns about 94 less ordinary reward per episode than a running one, so the bonus must beat that.
+    leap_flight: 5.0     # per step with the whole robot off the floor, inside the 66-step window
+    leap_height: 20.0    # per metre of trunk height above leap_height_ref, per step in the window
+    leap_landing: 20.0   # once, at the end of the recovery time, after >= leap_min_flight of flight, if upright
 algorithm:
   name: PPO
   total_timesteps: 300000

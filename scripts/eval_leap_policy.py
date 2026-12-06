@@ -35,11 +35,12 @@ from scripted_leap import TimedLeap, leap_numbers, start_step  # noqa: E402
 from train_leap_clone import DummyEnv, leap_clock  # noqa: E402
 
 
-def load_learner(name):
+def load_learner(name, tag="final"):
+    """Load models/<name>_<tag>.zip with models/<name>_vecnormalize_<tag>.pkl (tag: final or <steps>_steps)."""
     from stable_baselines3 import PPO
     from stable_baselines3.common.vec_env import DummyVecEnv, VecNormalize
-    model = PPO.load(str(ROOT / "models" / f"{name}_final.zip"), device="cpu")
-    norm = VecNormalize.load(str(ROOT / "models" / f"{name}_vecnormalize_final.pkl"), DummyVecEnv([lambda: DummyEnv(51)]))
+    model = PPO.load(str(ROOT / "models" / f"{name}_{tag}.zip"), device="cpu")
+    norm = VecNormalize.load(str(ROOT / "models" / f"{name}_vecnormalize_{tag}.pkl"), DummyVecEnv([lambda: DummyEnv(51)]))
     norm.training = False
 
     def act(obs, clock):
@@ -83,11 +84,12 @@ def summarize(rows):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--name", default="leap_clone_L1")
+    parser.add_argument("--tag", default="final", help="final, or <steps>_steps for a saved checkpoint (e.g. 300000_steps)")
     parser.add_argument("--modes", nargs="+", default=["chained", "combined"], choices=["chained", "combined"])
     parser.add_argument("--episodes", type=int, default=20)
     args = parser.parse_args()
     env, run_r = load_run_r()
-    learner = load_learner(args.name)
+    learner = load_learner(args.name, args.tag)
     base_args = argparse.Namespace(leap_time=5.0, phase_width=0.06, phase_centers=[0.143, 0.6])
     rng0 = np.random.default_rng(0)
     out_dir = ROOT / "results" / args.name / "eval"
@@ -109,8 +111,8 @@ def main():
                 rows.append(leap_numbers(rec, c, env.dt))
             results[mode] = {"summary": summarize(rows), "per_episode": [{"seed": seed0 + i, "trigger_step": starts[i], **r}
                                                                          for i, r in enumerate(rows)]}
-        with open(out_dir / f"{set_name}.json", "w") as f:
-            json.dump({"name": args.name, "set": set_name, "seeds": [seed0, seed0 + args.episodes - 1], **results}, f, indent=1)
+        with open(out_dir / (f"{set_name}.json" if args.tag == "final" else f"{set_name}_{args.tag}.json"), "w") as f:
+            json.dump({"name": args.name, "tag": args.tag, "set": set_name, "seeds": [seed0, seed0 + args.episodes - 1], **results}, f, indent=1)
         print(f"\n=== {set_name}: seeds {seed0}-{seed0 + args.episodes - 1}, {args.episodes} episodes, same seeds and triggers for all ===")
         keys = ["success", "falls", "falls_during", "falls_after", "flight_s", "rise_m", "length_m", "upright_min",
                 "speed_before", "speed_after", "trot_after"]
