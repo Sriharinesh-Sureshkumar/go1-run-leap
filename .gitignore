@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+
+# Secrets (never commit)
+.env
+*.pem
+*.key
+
+# Training logs and big outputs (final models in models/ and running/ ARE tracked)
+/runs/
+logs/
+wandb/
+*.tfevents.*
+MUJOCO_LOG.TXT
+
+# Temporary runs made by scripts/check_env.py and smoke tests
+**/smoke_*
+**/*_check_env.json
+/check_env_out/
+
+# Per-run checkpoint videos: copy a showcase clip into media/videos/ to keep it
+media/videos/*/

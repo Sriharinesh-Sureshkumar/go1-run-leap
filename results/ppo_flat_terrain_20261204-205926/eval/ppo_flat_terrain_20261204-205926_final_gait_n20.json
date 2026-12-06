@@ -1,0 +1,291 @@
+{
+  "checkpoint": "models/ppo_flat_terrain_20261204-205926_final.zip",
+  "config": "results/ppo_flat_terrain_20261204-205926/config.yaml",
+  "evaluated": "2026-12-04T21:07:39",
+  "seed": 0,
+  "episodes": 20,
+  "steps": 20000,
+  "fall_rate": 0.0,
+  "feet": {
+    "FL": {
+      "on_ground_pct": 55.7,
+      "lifts_per_s": 3.0,
+      "mean_air_time_per_landing_s": 0.1477,
+      "landings": 1200,
+      "mean_peak_height_per_swing_m": 0.094
+    },
+    "FR": {
+      "on_ground_pct": 45.75,
+      "lifts_per_s": 2.9,
+      "mean_air_time_per_landing_s": 0.1893,
+      "landings": 1140,
+      "mean_peak_height_per_swing_m": 0.0995
+    },
+    "RL": {
+      "on_ground_pct": 44.37,
+      "lifts_per_s": 2.897,
+      "mean_air_time_per_landing_s": 0.1941,
+      "landings": 1140,
+      "mean_peak_height_per_swing_m": 0.1056
+    },
+    "RR": {
+      "on_ground_pct": 40.15,
+      "lifts_per_s": 2.853,
+      "mean_air_time_per_landing_s": 0.2096,
+      "landings": 1142,
+      "mean_peak_height_per_swing_m": 0.0961
+    }
+  },
+  "feet_down_pct": {
+    "4": 0.02,
+    "3": 4.12,
+    "2": 79.65,
+    "1": 14.24,
+    "0": 1.98
+  },
+  "flight_all_feet_up_pct": 1.98,
+  "both_diagonal_pairs_agree_pct": 81.36,
+  "planned_weights": {
+    "feet_air_time": 1.0,
+    "diagonal_mismatch": -0.2,
+    "feet_support": -0.5,
+    "feet_slip": -0.04,
+    "default_pose": -0.05,
+    "base_height": -3.0,
+    "feet_stance_time": -0.1,
+    "trot_timing": 1.0,
+    "foot_clearance": 0.5,
+    "heading_hold": 0.5
+  },
+  "mean_weighted_term_per_step": {
+    "tracking_lin_vel": 0.9466,
+    "tracking_ang_vel": 0.4703,
+    "lin_vel_z": -0.0145,
+    "ang_vel_xy": -0.0434,
+    "orientation": -0.0049,
+    "torques": -0.1929,
+    "action_rate": -0.0207,
+    "feet_air_time": -0.0151,
+    "diagonal_mismatch": -0.0379,
+    "feet_support": -0.091,
+    "feet_slip": -0.0709,
+    "default_pose": -0.0235,
+    "base_height": -0.0501,
+    "feet_stance_time": 0.0,
+    "trot_timing": 0.9759,
+    "foot_clearance": 0.892,
+    "heading_hold": 0.4971,
+    "leap_flight": 0.0,
+    "leap_height": 0.0,
+    "leap_landing": 0.0
+  },
+  "heading_change_rad_mean": 0.031,
+  "heading_change_abs_rad_mean": 0.032,
+  "heading_change_yaw_rate_integral_rad_mean": -0.12,
+  "start_to_end_m_mean": 27.546,
+  "distance_travelled_m_mean": 27.567,
+  "trunk_height_m_mean": 0.2867,
+  "roll_deg_mean": 3.11,
+  "per_episode": [
+    {
+      "seed": 0,
+      "command_vx": 1.857,
+      "fell": false,
+      "steps": 1000,
+      "heading_change_rad": 0.08,
+      "heading_change_yaw_rate_integral_rad": 0.07,
+      "distance_travelled_m": 35.56,
+      "start_to_end_m": 35.55
+    },
+    {
+      "seed": 1,
+      "command_vx": 1.33,
+      "fell": false,
+      "steps": 1000,
+      "heading_change_rad": 0.01,
+      "heading_change_yaw_rate_integral_rad": -0.21,
+      "distance_travelled_m": 26.39,
+      "start_to_end_m": 26.37
+    },
+    {
+      "seed": 2,
+      "command_vx": 1.433,
+      "fell": false,
+      "steps": 1000,
+      "heading_change_rad": 0.04,
+      "heading_change_yaw_rate_integral_rad": -0.15,
+      "distance_travelled_m": 28.32,
+      "start_to_end_m": 28.29
+    },
+    {
+      "seed": 3,
+      "command_vx": 1.431,
+      "fell": false,
+      "steps": 1000,
+      "heading_change_rad": 0.04,
+      "heading_change_yaw_rate_integral_rad": -0.14,
+      "distance_travelled_m": 28.3,
+      "start_to_end_m": 28.28
+    },
+    {
+      "seed": 4,
+      "command_vx": 1.43,
+      "fell": false,
+      "steps": 1000,
+      "heading_change_rad": 0.04,
+      "heading_change_yaw_rate_integral_rad": -0.15,
+      "distance_travelled_m": 28.31,
+      "start_to_end_m": 28.29
+    },
+    {
+      "seed": 5,
+      "command_vx": 1.435,
+      "fell": false,
+      "steps": 1000,
+      "heading_change_rad": 0.04,
+      "heading_change_yaw_rate_integral_rad": -0.15,
+      "distance_travelled_m": 28.38,
+      "start_to_end_m": 28.36
+    },
+    {
+      "seed": 6,
+      "command_vx": 1.009,
+      "fell": false,
+      "steps": 1000,
+      "heading_change_rad": 0.01,
+      "heading_change_yaw_rate_integral_rad": -0.18,
+      "distance_travelled_m": 22.01,
+      "start_to_end_m": 21.99
+    },
+    {
+      "seed": 7,
+      "command_vx": 1.255,
+      "fell": false,
+      "steps": 1000,
+      "heading_change_rad": 0.0,
+      "heading_change_yaw_rate_integral_rad": -0.21,
+      "distance_travelled_m": 25.3,
+      "start_to_end_m": 25.27
+    },
+    {
+      "seed": 8,
+      "command_vx": 1.185,
+      "fell": false,
+      "steps": 1000,
+      "heading_change_rad": 0.0,
+      "heading_change_yaw_rate_integral_rad": -0.2,
+      "distance_travelled_m": 24.31,
+      "start_to_end_m": 24.29
+    },
+    {
+      "seed": 9,
+      "command_vx": 1.006,
+      "fell": false,
+      "steps": 1000,
+      "heading_change_rad": 0.01,
+      "heading_change_yaw_rate_integral_rad": -0.18,
+      "distance_travelled_m": 21.88,
+      "start_to_end_m": 21.85
+    },
+    {
+      "seed": 10,
+      "command_vx": 1.576,
+      "fell": false,
+      "steps": 1000,
+      "heading_change_rad": 0.06,
+      "heading_change_yaw_rate_integral_rad": -0.02,
+      "distance_travelled_m": 30.84,
+      "start_to_end_m": 30.82
+    },
+    {
+      "seed": 11,
+      "command_vx": 1.663,
+      "fell": false,
+      "steps": 1000,
+      "heading_change_rad": 0.07,
+      "heading_change_yaw_rate_integral_rad": 0.02,
+      "distance_travelled_m": 32.39,
+      "start_to_end_m": 32.37
+    },
+    {
+      "seed": 12,
+      "command_vx": 1.107,
+      "fell": false,
+      "steps": 1000,
+      "heading_change_rad": -0.0,
+      "heading_change_yaw_rate_integral_rad": -0.19,
+      "distance_travelled_m": 23.2,
+      "start_to_end_m": 23.17
+    },
+    {
+      "seed": 13,
+      "command_vx": 1.082,
+      "fell": false,
+      "steps": 1000,
+      "heading_change_rad": 0.0,
+      "heading_change_yaw_rate_integral_rad": -0.19,
+      "distance_travelled_m": 22.89,
+      "start_to_end_m": 22.87
+    },
+    {
+      "seed": 14,
+      "command_vx": 1.647,
+      "fell": false,
+      "steps": 1000,
+      "heading_change_rad": 0.06,
+      "heading_change_yaw_rate_integral_rad": 0.0,
+      "distance_travelled_m": 31.95,
+      "start_to_end_m": 31.94
+    },
+    {
+      "seed": 15,
+      "command_vx": 1.555,
+      "fell": false,
+      "steps": 1000,
+      "heading_change_rad": 0.06,
+      "heading_change_yaw_rate_integral_rad": -0.05,
+      "distance_travelled_m": 30.47,
+      "start_to_end_m": 30.45
+    },
+    {
+      "seed": 16,
+      "command_vx": 1.155,
+      "fell": false,
+      "steps": 1000,
+      "heading_change_rad": -0.0,
+      "heading_change_yaw_rate_integral_rad": -0.2,
+      "distance_travelled_m": 23.78,
+      "start_to_end_m": 23.75
+    },
+    {
+      "seed": 17,
+      "command_vx": 1.084,
+      "fell": false,
+      "steps": 1000,
+      "heading_change_rad": 0.0,
+      "heading_change_yaw_rate_integral_rad": -0.19,
+      "distance_travelled_m": 22.92,
+      "start_to_end_m": 22.9
+    },
+    {
+      "seed": 18,
+      "command_vx": 1.907,
+      "fell": false,
+      "steps": 1000,
+      "heading_change_rad": 0.08,
+      "heading_change_yaw_rate_integral_rad": 0.09,
+      "distance_travelled_m": 36.32,
+      "start_to_end_m": 36.3
+    },
+    {
+      "seed": 19,
+      "command_vx": 1.41,
+      "fell": false,
+      "steps": 1000,
+      "heading_change_rad": 0.03,
+      "heading_change_yaw_rate_integral_rad": -0.19,
+      "distance_travelled_m": 27.83,
+      "start_to_end_m": 27.81
+    }
+  ]
+}

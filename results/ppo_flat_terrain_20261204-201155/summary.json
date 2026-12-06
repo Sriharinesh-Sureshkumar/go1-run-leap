@@ -1,0 +1,167 @@
+{
+  "run_id": "ppo_flat_terrain_20261204-201155",
+  "owner": "Sriharinesh Sureshkumar",
+  "git_commit": "173bb0a",
+  "git_uncommitted_changes": false,
+  "status": "completed",
+  "started": "2026-12-04T20:11:55",
+  "finished": "2026-12-04T20:19:48",
+  "command": "python src/train.py --init-from models/ppo_flat_terrain_20261204-175432_final.zip --timesteps 1500000 --save-every 100000 --set algorithm.batch_size=2048 --set algorithm.n_epochs=5 --set algorithm.target_kl=0.02 --set env.tracking_sigma=0.25 --set env.reward_scales.tracking_ang_vel=0.5 --set env.action_scale=0.25 --set 'env.command_ranges.lin_vel_x=[1.0,2.0]' --set env.gait_clock=true --set env.gait_period=0.35 --set env.reward_scales.trot_timing=1.5 --set env.reward_scales.foot_clearance=0.05 --set env.heading_command=true --set 'env.heading_target_range=[-0.52,0.52]'",
+  "overrides": {
+    "algorithm.batch_size": 2048,
+    "algorithm.n_epochs": 5,
+    "algorithm.target_kl": 0.02,
+    "env.tracking_sigma": 0.25,
+    "env.reward_scales.tracking_ang_vel": 0.5,
+    "env.action_scale": 0.25,
+    "env.command_ranges.lin_vel_x": [
+      1.0,
+      2.0
+    ],
+    "env.gait_clock": true,
+    "env.gait_period": 0.35,
+    "env.reward_scales.trot_timing": 1.5,
+    "env.reward_scales.foot_clearance": 0.05,
+    "env.heading_command": true,
+    "env.heading_target_range": [
+      -0.52,
+      0.52
+    ]
+  },
+  "init_from": "models/ppo_flat_terrain_20261204-175432_final.zip",
+  "parent_run_id": "ppo_flat_terrain_20261204-175432",
+  "total_timesteps": 1507328,
+  "requested_timesteps": 1500000,
+  "n_envs": 8,
+  "seed": 42,
+  "learning_rate": 0.0003,
+  "batch_size": 2048,
+  "n_steps": 2048,
+  "wall_time_s": 469.8,
+  "steps_per_s": 3209,
+  "final_ep_rew_mean": 2553.561,
+  "final_ep_len_mean": 1000.0,
+  "final_episodes_counted": 100,
+  "final_train_metrics": {
+    "approx_kl": 0.0151,
+    "clip_fraction": 0.1992,
+    "action_std": 0.2266,
+    "value_loss": 0.0004
+  },
+  "config": {
+    "experiment_name": "ppo_flat_terrain",
+    "seed": 42,
+    "env": {
+      "name": "QuadrupedEnv",
+      "robot": "go1",
+      "max_episode_steps": 1000,
+      "render": false,
+      "sim_dt": 0.004,
+      "control_dt": 0.02,
+      "action_scale": 0.25,
+      "reset_noise": 0.1,
+      "command_ranges": {
+        "lin_vel_x": [
+          1.0,
+          2.0
+        ],
+        "lin_vel_y": [
+          0.0,
+          0.0
+        ],
+        "ang_vel_yaw": [
+          0.0,
+          0.0
+        ]
+      },
+      "tracking_sigma": 0.25,
+      "only_positive_rewards": true,
+      "air_time_target": 0.25,
+      "air_time_cap": 0.5,
+      "air_time_min_command": 0.1,
+      "base_height_target": 0.27,
+      "stance_limit": 0.5,
+      "stance_cap": 1.0,
+      "gait_clock": true,
+      "gait_period": 0.35,
+      "foot_clearance_target": 0.08,
+      "heading_sigma": 0.25,
+      "heading_obs": false,
+      "heading_command": true,
+      "heading_command_gain": 0.5,
+      "heading_command_max": 1.0,
+      "heading_target_range": [
+        -0.52,
+        0.52
+      ],
+      "reward_scales": {
+        "tracking_lin_vel": 1.0,
+        "tracking_ang_vel": 0.5,
+        "lin_vel_z": -2.0,
+        "ang_vel_xy": -0.05,
+        "orientation": -1.0,
+        "torques": -0.0002,
+        "action_rate": -0.01,
+        "feet_air_time": 0.0,
+        "diagonal_mismatch": 0.0,
+        "feet_support": 0.0,
+        "feet_slip": 0.0,
+        "default_pose": 0.0,
+        "base_height": 0.0,
+        "feet_stance_time": 0.0,
+        "trot_timing": 1.5,
+        "foot_clearance": 0.05,
+        "heading_hold": 0.0
+      }
+    },
+    "algorithm": {
+      "name": "PPO",
+      "total_timesteps": 1500000,
+      "learning_rate": 0.0003,
+      "gamma": 0.99,
+      "batch_size": 2048,
+      "n_steps": 2048,
+      "n_envs": 8,
+      "n_epochs": 5,
+      "gae_lambda": 0.95,
+      "clip_range": 0.2,
+      "ent_coef": 0.0,
+      "log_std_init": 0.0,
+      "target_kl": 0.02,
+      "policy_hidden_sizes": [
+        256,
+        256
+      ]
+    },
+    "logging": {
+      "log_dir": "runs/",
+      "save_dir": "models/",
+      "save_every_steps": 100000
+    },
+    "init_from": {
+      "checkpoint": "models/ppo_flat_terrain_20261204-175432_final.zip",
+      "parent_run_id": "ppo_flat_terrain_20261204-175432"
+    }
+  },
+  "checkpoints": [
+    "models/ppo_flat_terrain_20261204-201155_100000_steps.zip",
+    "models/ppo_flat_terrain_20261204-201155_200000_steps.zip",
+    "models/ppo_flat_terrain_20261204-201155_300000_steps.zip",
+    "models/ppo_flat_terrain_20261204-201155_400000_steps.zip",
+    "models/ppo_flat_terrain_20261204-201155_500000_steps.zip",
+    "models/ppo_flat_terrain_20261204-201155_600000_steps.zip",
+    "models/ppo_flat_terrain_20261204-201155_700000_steps.zip",
+    "models/ppo_flat_terrain_20261204-201155_800000_steps.zip",
+    "models/ppo_flat_terrain_20261204-201155_900000_steps.zip",
+    "models/ppo_flat_terrain_20261204-201155_1000000_steps.zip",
+    "models/ppo_flat_terrain_20261204-201155_1100000_steps.zip",
+    "models/ppo_flat_terrain_20261204-201155_1200000_steps.zip",
+    "models/ppo_flat_terrain_20261204-201155_1300000_steps.zip",
+    "models/ppo_flat_terrain_20261204-201155_1400000_steps.zip",
+    "models/ppo_flat_terrain_20261204-201155_1500000_steps.zip"
+  ],
+  "final_model": "models/ppo_flat_terrain_20261204-201155_final.zip",
+  "final_vecnormalize": "models/ppo_flat_terrain_20261204-201155_vecnormalize_final.pkl",
+  "tensorboard_dir": "runs/ppo_flat_terrain_20261204-201155",
+  "reward_curve": "results/ppo_flat_terrain_20261204-201155/reward_curve.png"
+}

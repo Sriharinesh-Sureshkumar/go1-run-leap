@@ -1,0 +1,68 @@
+experiment_name: ppo_flat_terrain
+seed: 42
+env:
+  name: QuadrupedEnv
+  robot: go1
+  max_episode_steps: 1000
+  render: false
+  sim_dt: 0.004
+  control_dt: 0.02
+  action_scale: 0.25
+  reset_noise: 0.1
+  command_ranges:
+    lin_vel_x:
+    - 0.5
+    - 1.0
+    lin_vel_y:
+    - 0.0
+    - 0.0
+    ang_vel_yaw:
+    - 0.0
+    - 0.0
+  tracking_sigma: 0.25
+  only_positive_rewards: true
+  air_time_target: 0.25
+  air_time_cap: 0.5
+  air_time_min_command: 0.1
+  base_height_target: 0.27
+  stance_limit: 0.5
+  stance_cap: 1.0
+  reward_scales:
+    tracking_lin_vel: 1.0
+    tracking_ang_vel: 0
+    lin_vel_z: -2.0
+    ang_vel_xy: -0.05
+    orientation: -1.0
+    torques: -0.0002
+    action_rate: -0.01
+    feet_air_time: 1.0
+    diagonal_mismatch: -0.2
+    feet_support: -0.5
+    feet_slip: 0.0
+    default_pose: 0.0
+    base_height: -3.0
+    feet_stance_time: -0.1
+algorithm:
+  name: PPO
+  total_timesteps: 3000000
+  learning_rate: 0.0003
+  gamma: 0.99
+  batch_size: 2048
+  n_steps: 2048
+  n_envs: 8
+  n_epochs: 5
+  gae_lambda: 0.95
+  clip_range: 0.2
+  ent_coef: 0.0
+  log_std_init: 0.0
+  target_kl: 0.02
+  policy_hidden_sizes:
+  - 256
+  - 256
+logging:
+  log_dir: runs/
+  save_dir: models/
+  save_every_steps: 100000
+init_from:
+  checkpoint: models/ppo_flat_terrain_20261203-220529_final.zip
+  parent_run_id: ppo_flat_terrain_20261203-220529

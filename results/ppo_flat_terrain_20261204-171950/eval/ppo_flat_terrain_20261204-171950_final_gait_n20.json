@@ -1,0 +1,264 @@
+{
+  "checkpoint": "models/ppo_flat_terrain_20261204-171950_final.zip",
+  "config": "results/ppo_flat_terrain_20261204-171950/config.yaml",
+  "evaluated": "2026-12-04T17:33:47",
+  "seed": 0,
+  "episodes": 20,
+  "steps": 20000,
+  "fall_rate": 0.0,
+  "feet": {
+    "FL": {
+      "on_ground_pct": 52.35,
+      "lifts_per_s": 2.585,
+      "mean_air_time_per_landing_s": 0.1843,
+      "landings": 1034,
+      "mean_peak_height_per_swing_m": 0.101
+    },
+    "FR": {
+      "on_ground_pct": 45.06,
+      "lifts_per_s": 2.085,
+      "mean_air_time_per_landing_s": 0.2671,
+      "landings": 822,
+      "mean_peak_height_per_swing_m": 0.097
+    },
+    "RL": {
+      "on_ground_pct": 41.11,
+      "lifts_per_s": 2.035,
+      "mean_air_time_per_landing_s": 0.294,
+      "landings": 800,
+      "mean_peak_height_per_swing_m": 0.1186
+    },
+    "RR": {
+      "on_ground_pct": 37.34,
+      "lifts_per_s": 2.0,
+      "mean_air_time_per_landing_s": 0.3137,
+      "landings": 781,
+      "mean_peak_height_per_swing_m": 0.0951
+    }
+  },
+  "feet_down_pct": {
+    "4": 0.03,
+    "3": 3.52,
+    "2": 72.8,
+    "1": 19.61,
+    "0": 4.04
+  },
+  "flight_all_feet_up_pct": 4.04,
+  "both_diagonal_pairs_agree_pct": 76.03,
+  "planned_weights": {
+    "feet_air_time": 1.0,
+    "diagonal_mismatch": -0.2,
+    "feet_support": -0.5,
+    "feet_slip": -0.04,
+    "default_pose": -0.05,
+    "base_height": -3.0,
+    "feet_stance_time": -0.1,
+    "trot_timing": 1.0,
+    "foot_clearance": 0.5
+  },
+  "mean_weighted_term_per_step": {
+    "tracking_lin_vel": 0.9501,
+    "tracking_ang_vel": 0.4684,
+    "lin_vel_z": -0.0287,
+    "ang_vel_xy": -0.0339,
+    "orientation": -0.005,
+    "torques": -0.1961,
+    "action_rate": -0.0183,
+    "feet_air_time": 0.0016,
+    "diagonal_mismatch": -0.0496,
+    "feet_support": -0.1385,
+    "feet_slip": -0.0777,
+    "default_pose": -0.0263,
+    "base_height": -0.0489,
+    "feet_stance_time": 0.0,
+    "trot_timing": 0.9585,
+    "foot_clearance": 1.0046
+  },
+  "heading_change_rad_mean": -0.574,
+  "start_to_end_m_mean": 21.689,
+  "distance_travelled_m_mean": 22.16,
+  "trunk_height_m_mean": 0.2863,
+  "roll_deg_mean": 3.34,
+  "per_episode": [
+    {
+      "seed": 0,
+      "command_vx": 1.486,
+      "fell": false,
+      "steps": 1000,
+      "heading_change_rad": 0.2,
+      "distance_travelled_m": 29.32,
+      "start_to_end_m": 29.13
+    },
+    {
+      "seed": 1,
+      "command_vx": 1.064,
+      "fell": false,
+      "steps": 1000,
+      "heading_change_rad": -0.83,
+      "distance_travelled_m": 21.54,
+      "start_to_end_m": 20.9
+    },
+    {
+      "seed": 2,
+      "command_vx": 1.146,
+      "fell": false,
+      "steps": 1000,
+      "heading_change_rad": -0.69,
+      "distance_travelled_m": 22.99,
+      "start_to_end_m": 22.49
+    },
+    {
+      "seed": 3,
+      "command_vx": 1.145,
+      "fell": false,
+      "steps": 1000,
+      "heading_change_rad": -0.63,
+      "distance_travelled_m": 23.0,
+      "start_to_end_m": 22.51
+    },
+    {
+      "seed": 4,
+      "command_vx": 1.144,
+      "fell": false,
+      "steps": 1000,
+      "heading_change_rad": -0.54,
+      "distance_travelled_m": 23.07,
+      "start_to_end_m": 22.57
+    },
+    {
+      "seed": 5,
+      "command_vx": 1.148,
+      "fell": false,
+      "steps": 1000,
+      "heading_change_rad": -0.74,
+      "distance_travelled_m": 23.04,
+      "start_to_end_m": 22.54
+    },
+    {
+      "seed": 6,
+      "command_vx": 0.807,
+      "fell": false,
+      "steps": 1000,
+      "heading_change_rad": -0.63,
+      "distance_travelled_m": 16.48,
+      "start_to_end_m": 16.17
+    },
+    {
+      "seed": 7,
+      "command_vx": 1.004,
+      "fell": false,
+      "steps": 1000,
+      "heading_change_rad": -1.29,
+      "distance_travelled_m": 20.21,
+      "start_to_end_m": 19.18
+    },
+    {
+      "seed": 8,
+      "command_vx": 0.948,
+      "fell": false,
+      "steps": 1000,
+      "heading_change_rad": -1.16,
+      "distance_travelled_m": 19.29,
+      "start_to_end_m": 18.25
+    },
+    {
+      "seed": 9,
+      "command_vx": 0.805,
+      "fell": false,
+      "steps": 1000,
+      "heading_change_rad": -0.56,
+      "distance_travelled_m": 16.44,
+      "start_to_end_m": 16.11
+    },
+    {
+      "seed": 10,
+      "command_vx": 1.261,
+      "fell": false,
+      "steps": 1000,
+      "heading_change_rad": -0.22,
+      "distance_travelled_m": 25.14,
+      "start_to_end_m": 25.08
+    },
+    {
+      "seed": 11,
+      "command_vx": 1.33,
+      "fell": false,
+      "steps": 1000,
+      "heading_change_rad": -0.22,
+      "distance_travelled_m": 26.48,
+      "start_to_end_m": 26.45
+    },
+    {
+      "seed": 12,
+      "command_vx": 0.885,
+      "fell": false,
+      "steps": 1000,
+      "heading_change_rad": -0.94,
+      "distance_travelled_m": 18.08,
+      "start_to_end_m": 17.44
+    },
+    {
+      "seed": 13,
+      "command_vx": 0.866,
+      "fell": false,
+      "steps": 1000,
+      "heading_change_rad": -0.79,
+      "distance_travelled_m": 17.72,
+      "start_to_end_m": 17.18
+    },
+    {
+      "seed": 14,
+      "command_vx": 1.318,
+      "fell": false,
+      "steps": 1000,
+      "heading_change_rad": -0.1,
+      "distance_travelled_m": 26.2,
+      "start_to_end_m": 26.18
+    },
+    {
+      "seed": 15,
+      "command_vx": 1.244,
+      "fell": false,
+      "steps": 1000,
+      "heading_change_rad": -0.24,
+      "distance_travelled_m": 24.9,
+      "start_to_end_m": 24.79
+    },
+    {
+      "seed": 16,
+      "command_vx": 0.924,
+      "fell": false,
+      "steps": 1000,
+      "heading_change_rad": -1.03,
+      "distance_travelled_m": 18.86,
+      "start_to_end_m": 17.98
+    },
+    {
+      "seed": 17,
+      "command_vx": 0.867,
+      "fell": false,
+      "steps": 1000,
+      "heading_change_rad": -0.87,
+      "distance_travelled_m": 17.7,
+      "start_to_end_m": 17.19
+    },
+    {
+      "seed": 18,
+      "command_vx": 1.526,
+      "fell": false,
+      "steps": 1000,
+      "heading_change_rad": 0.5,
+      "distance_travelled_m": 30.09,
+      "start_to_end_m": 29.58
+    },
+    {
+      "seed": 19,
+      "command_vx": 1.128,
+      "fell": false,
+      "steps": 1000,
+      "heading_change_rad": -0.71,
+      "distance_travelled_m": 22.66,
+      "start_to_end_m": 22.07
+    }
+  ]
+}

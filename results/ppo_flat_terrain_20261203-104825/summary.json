@@ -1,0 +1,114 @@
+{
+  "run_id": "ppo_flat_terrain_20261203-104825",
+  "owner": "Sriharinesh Sureshkumar",
+  "git_commit": "765ba91",
+  "git_uncommitted_changes": true,
+  "status": "completed",
+  "started": "2026-12-03T10:48:25",
+  "finished": "2026-12-03T10:55:22",
+  "command": "python src/train.py --timesteps 1000000 --save-every 100000 --set algorithm.batch_size=2048 --set algorithm.n_epochs=5 --set algorithm.target_kl=0.02 --set env.tracking_sigma=0.1 --set env.reward_scales.tracking_ang_vel=0.1",
+  "overrides": {
+    "algorithm.batch_size": 2048,
+    "algorithm.n_epochs": 5,
+    "algorithm.target_kl": 0.02,
+    "env.tracking_sigma": 0.1,
+    "env.reward_scales.tracking_ang_vel": 0.1
+  },
+  "total_timesteps": 1015808,
+  "requested_timesteps": 1000000,
+  "n_envs": 8,
+  "seed": 42,
+  "learning_rate": 0.0003,
+  "batch_size": 2048,
+  "n_steps": 2048,
+  "wall_time_s": 411.3,
+  "steps_per_s": 2470,
+  "final_ep_rew_mean": 0.009,
+  "final_ep_len_mean": 156.8,
+  "final_episodes_counted": 100,
+  "final_train_metrics": {
+    "approx_kl": 0.0176,
+    "clip_fraction": 0.2069,
+    "action_std": 0.8949,
+    "value_loss": 0.1183
+  },
+  "config": {
+    "experiment_name": "ppo_flat_terrain",
+    "seed": 42,
+    "env": {
+      "name": "QuadrupedEnv",
+      "robot": "go1",
+      "max_episode_steps": 1000,
+      "render": false,
+      "sim_dt": 0.004,
+      "control_dt": 0.02,
+      "action_scale": 0.5,
+      "reset_noise": 0.1,
+      "command_ranges": {
+        "lin_vel_x": [
+          0.0,
+          1.0
+        ],
+        "lin_vel_y": [
+          0.0,
+          0.0
+        ],
+        "ang_vel_yaw": [
+          0.0,
+          0.0
+        ]
+      },
+      "tracking_sigma": 0.1,
+      "only_positive_rewards": true,
+      "reward_scales": {
+        "tracking_lin_vel": 1.0,
+        "tracking_ang_vel": 0.1,
+        "lin_vel_z": -2.0,
+        "ang_vel_xy": -0.05,
+        "orientation": -1.0,
+        "torques": -0.0002,
+        "action_rate": -0.01
+      }
+    },
+    "algorithm": {
+      "name": "PPO",
+      "total_timesteps": 1000000,
+      "learning_rate": 0.0003,
+      "gamma": 0.99,
+      "batch_size": 2048,
+      "n_steps": 2048,
+      "n_envs": 8,
+      "n_epochs": 5,
+      "gae_lambda": 0.95,
+      "clip_range": 0.2,
+      "ent_coef": 0.0,
+      "log_std_init": 0.0,
+      "target_kl": 0.02,
+      "policy_hidden_sizes": [
+        256,
+        256
+      ]
+    },
+    "logging": {
+      "log_dir": "runs/",
+      "save_dir": "models/",
+      "save_every_steps": 100000
+    }
+  },
+  "checkpoints": [
+    "models/ppo_flat_terrain_20261203-104825_100000_steps.zip",
+    "models/ppo_flat_terrain_20261203-104825_200000_steps.zip",
+    "models/ppo_flat_terrain_20261203-104825_300000_steps.zip",
+    "models/ppo_flat_terrain_20261203-104825_400000_steps.zip",
+    "models/ppo_flat_terrain_20261203-104825_500000_steps.zip",
+    "models/ppo_flat_terrain_20261203-104825_600000_steps.zip",
+    "models/ppo_flat_terrain_20261203-104825_700000_steps.zip",
+    "models/ppo_flat_terrain_20261203-104825_800000_steps.zip",
+    "models/ppo_flat_terrain_20261203-104825_900000_steps.zip",
+    "models/ppo_flat_terrain_20261203-104825_1000000_steps.zip"
+  ],
+  "final_model": "models/ppo_flat_terrain_20261203-104825_final.zip",
+  "final_vecnormalize": "models/ppo_flat_terrain_20261203-104825_vecnormalize_final.pkl",
+  "tensorboard_dir": "runs/ppo_flat_terrain_20261203-104825",
+  "reward_curve": "results/ppo_flat_terrain_20261203-104825/reward_curve.png"
+}

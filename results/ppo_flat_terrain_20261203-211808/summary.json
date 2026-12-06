@@ -1,0 +1,152 @@
+{
+  "run_id": "ppo_flat_terrain_20261203-211808",
+  "owner": "Sriharinesh Sureshkumar",
+  "git_commit": "47ee21e",
+  "git_uncommitted_changes": false,
+  "status": "completed",
+  "started": "2026-12-03T21:18:08",
+  "finished": "2026-12-03T21:31:06",
+  "command": "python src/train.py --init-from models/ppo_flat_terrain_20261203-170607_final.zip --timesteps 2000000 --save-every 100000 --set algorithm.batch_size=2048 --set algorithm.n_epochs=5 --set algorithm.target_kl=0.02 --set env.tracking_sigma=0.25 --set env.reward_scales.tracking_ang_vel=0 --set 'env.command_ranges.lin_vel_x=[0.5,1.0]' --set env.reward_scales.feet_air_time=1.0 --set env.reward_scales.diagonal_mismatch=-0.2 --set env.reward_scales.feet_support=-0.5 --set env.reward_scales.base_height=-3.0 --set env.reward_scales.feet_stance_time=-0.1",
+  "overrides": {
+    "algorithm.batch_size": 2048,
+    "algorithm.n_epochs": 5,
+    "algorithm.target_kl": 0.02,
+    "env.tracking_sigma": 0.25,
+    "env.reward_scales.tracking_ang_vel": 0,
+    "env.command_ranges.lin_vel_x": [
+      0.5,
+      1.0
+    ],
+    "env.reward_scales.feet_air_time": 1.0,
+    "env.reward_scales.diagonal_mismatch": -0.2,
+    "env.reward_scales.feet_support": -0.5,
+    "env.reward_scales.base_height": -3.0,
+    "env.reward_scales.feet_stance_time": -0.1
+  },
+  "init_from": "models/ppo_flat_terrain_20261203-170607_final.zip",
+  "parent_run_id": "ppo_flat_terrain_20261203-170607",
+  "total_timesteps": 2015232,
+  "requested_timesteps": 2000000,
+  "n_envs": 8,
+  "seed": 42,
+  "learning_rate": 0.0003,
+  "batch_size": 2048,
+  "n_steps": 2048,
+  "wall_time_s": 773.3,
+  "steps_per_s": 2606,
+  "final_ep_rew_mean": 177.555,
+  "final_ep_len_mean": 990.2,
+  "final_episodes_counted": 100,
+  "final_train_metrics": {
+    "approx_kl": 0.0195,
+    "clip_fraction": 0.2796,
+    "action_std": 0.257,
+    "value_loss": 0.0011
+  },
+  "config": {
+    "experiment_name": "ppo_flat_terrain",
+    "seed": 42,
+    "env": {
+      "name": "QuadrupedEnv",
+      "robot": "go1",
+      "max_episode_steps": 1000,
+      "render": false,
+      "sim_dt": 0.004,
+      "control_dt": 0.02,
+      "action_scale": 0.5,
+      "reset_noise": 0.1,
+      "command_ranges": {
+        "lin_vel_x": [
+          0.5,
+          1.0
+        ],
+        "lin_vel_y": [
+          0.0,
+          0.0
+        ],
+        "ang_vel_yaw": [
+          0.0,
+          0.0
+        ]
+      },
+      "tracking_sigma": 0.25,
+      "only_positive_rewards": true,
+      "air_time_target": 0.25,
+      "air_time_cap": 0.5,
+      "air_time_min_command": 0.1,
+      "base_height_target": 0.27,
+      "stance_limit": 0.5,
+      "stance_cap": 1.0,
+      "reward_scales": {
+        "tracking_lin_vel": 1.0,
+        "tracking_ang_vel": 0,
+        "lin_vel_z": -2.0,
+        "ang_vel_xy": -0.05,
+        "orientation": -1.0,
+        "torques": -0.0002,
+        "action_rate": -0.01,
+        "feet_air_time": 1.0,
+        "diagonal_mismatch": -0.2,
+        "feet_support": -0.5,
+        "feet_slip": 0.0,
+        "default_pose": 0.0,
+        "base_height": -3.0,
+        "feet_stance_time": -0.1
+      }
+    },
+    "algorithm": {
+      "name": "PPO",
+      "total_timesteps": 2000000,
+      "learning_rate": 0.0003,
+      "gamma": 0.99,
+      "batch_size": 2048,
+      "n_steps": 2048,
+      "n_envs": 8,
+      "n_epochs": 5,
+      "gae_lambda": 0.95,
+      "clip_range": 0.2,
+      "ent_coef": 0.0,
+      "log_std_init": 0.0,
+      "target_kl": 0.02,
+      "policy_hidden_sizes": [
+        256,
+        256
+      ]
+    },
+    "logging": {
+      "log_dir": "runs/",
+      "save_dir": "models/",
+      "save_every_steps": 100000
+    },
+    "init_from": {
+      "checkpoint": "models/ppo_flat_terrain_20261203-170607_final.zip",
+      "parent_run_id": "ppo_flat_terrain_20261203-170607"
+    }
+  },
+  "checkpoints": [
+    "models/ppo_flat_terrain_20261203-211808_100000_steps.zip",
+    "models/ppo_flat_terrain_20261203-211808_200000_steps.zip",
+    "models/ppo_flat_terrain_20261203-211808_300000_steps.zip",
+    "models/ppo_flat_terrain_20261203-211808_400000_steps.zip",
+    "models/ppo_flat_terrain_20261203-211808_500000_steps.zip",
+    "models/ppo_flat_terrain_20261203-211808_600000_steps.zip",
+    "models/ppo_flat_terrain_20261203-211808_700000_steps.zip",
+    "models/ppo_flat_terrain_20261203-211808_800000_steps.zip",
+    "models/ppo_flat_terrain_20261203-211808_900000_steps.zip",
+    "models/ppo_flat_terrain_20261203-211808_1000000_steps.zip",
+    "models/ppo_flat_terrain_20261203-211808_1100000_steps.zip",
+    "models/ppo_flat_terrain_20261203-211808_1200000_steps.zip",
+    "models/ppo_flat_terrain_20261203-211808_1300000_steps.zip",
+    "models/ppo_flat_terrain_20261203-211808_1400000_steps.zip",
+    "models/ppo_flat_terrain_20261203-211808_1500000_steps.zip",
+    "models/ppo_flat_terrain_20261203-211808_1600000_steps.zip",
+    "models/ppo_flat_terrain_20261203-211808_1700000_steps.zip",
+    "models/ppo_flat_terrain_20261203-211808_1800000_steps.zip",
+    "models/ppo_flat_terrain_20261203-211808_1900000_steps.zip",
+    "models/ppo_flat_terrain_20261203-211808_2000000_steps.zip"
+  ],
+  "final_model": "models/ppo_flat_terrain_20261203-211808_final.zip",
+  "final_vecnormalize": "models/ppo_flat_terrain_20261203-211808_vecnormalize_final.pkl",
+  "tensorboard_dir": "runs/ppo_flat_terrain_20261203-211808",
+  "reward_curve": "results/ppo_flat_terrain_20261203-211808/reward_curve.png"
+}

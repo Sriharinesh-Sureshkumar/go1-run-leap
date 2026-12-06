@@ -1,0 +1,64 @@
+{
+  "checkpoint": "models/ppo_flat_terrain_20261202-192637_1000000_steps.zip",
+  "vecnormalize": "models/ppo_flat_terrain_20261202-192637_vecnormalize_1000000_steps.pkl",
+  "config": "results/ppo_flat_terrain_20261202-192637/config.yaml",
+  "evaluated": "2026-12-02T19:58:29",
+  "seed": 0,
+  "actions": "deterministic",
+  "episodes": 5,
+  "averages": {
+    "return": 7.6866,
+    "episode_length_s": 4.608,
+    "episode_length_steps": 230.4,
+    "forward_velocity": 0.2811,
+    "fall_rate": 1.0
+  },
+  "per_episode": [
+    {
+      "seed": 0,
+      "return": 0.3134,
+      "length_steps": 98,
+      "duration_s": 1.96,
+      "command_vx": 0.857,
+      "mean_forward_vel": 0.3457,
+      "fell": true
+    },
+    {
+      "seed": 1,
+      "return": 23.3392,
+      "length_steps": 663,
+      "duration_s": 13.26,
+      "command_vx": 0.33,
+      "mean_forward_vel": 0.1654,
+      "fell": true
+    },
+    {
+      "seed": 2,
+      "return": 2.4737,
+      "length_steps": 117,
+      "duration_s": 2.34,
+      "command_vx": 0.433,
+      "mean_forward_vel": 0.4272,
+      "fell": true
+    },
+    {
+      "seed": 3,
+      "return": 1.125,
+      "length_steps": 44,
+      "duration_s": 0.88,
+      "command_vx": 0.431,
+      "mean_forward_vel": 0.2532,
+      "fell": true
+    },
+    {
+      "seed": 4,
+      "return": 11.1816,
+      "length_steps": 230,
+      "duration_s": 4.6,
+      "command_vx": 0.43,
+      "mean_forward_vel": 0.2138,
+      "fell": true
+    }
+  ],
+  "video": "media/videos/ppo_flat_terrain_20261202-192637/ppo_flat_terrain_20261202-192637_1000000_steps.mp4"
+}

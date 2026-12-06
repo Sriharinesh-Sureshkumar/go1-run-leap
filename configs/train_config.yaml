@@ -1,0 +1,90 @@
+# Experiment configuration — change values here, not in code.
+experiment_name: ppo_flat_terrain
+seed: 42
+
+env:
+  name: QuadrupedEnv          # see src/envs/quadruped_env.py
+  robot: go1                  # assets/unitree_go1 (MuJoCo Menagerie MJCF)
+  max_episode_steps: 1000     # 20 s at 50 Hz control
+  render: false
+  sim_dt: 0.004               # physics step (s)
+  control_dt: 0.02            # policy step (s): 50 Hz, 5 physics steps per action
+  action_scale: 0.5           # joint offset (rad) from the standing pose per unit of action
+  reset_noise: 0.1            # random joint offset (rad) at the start of each episode
+  command_ranges:             # velocity command, sampled once per episode
+    lin_vel_x: [0.0, 1.0]     # forward speed (m/s)
+    lin_vel_y: [0.0, 0.0]     # sideways speed (m/s)
+    ang_vel_yaw: [0.0, 0.0]   # turning rate (rad/s)
+  # Reward per step = sum of weight * term (QuadrupedEnv._compute_reward)
+  tracking_sigma: 0.25        # velocity tracking: smaller = stricter
+  only_positive_rewards: true # clip negative step rewards to 0, so falling early never pays
+  air_time_target: 0.25       # feet_air_time: air time (s) per landing that scores 0
+  air_time_cap: 0.5           # feet_air_time: longer air times pay no more than this
+  air_time_min_command: 0.1   # feet_air_time and feet_stance_time: off when the forward command (m/s) is at or below this
+  base_height_target: 0.27    # base_height: trunk height (m) that scores 0 (Go1 standing pose)
+  stance_limit: 0.5           # feet_stance_time: time (s) a foot may stay on the ground before it costs
+  stance_cap: 1.0             # feet_stance_time: most a single foot can add per step
+  gait_clock: false           # add the gait phase (sin, cos of 2 pi * phase) to the observation: 48 -> 50 numbers  [true]
+  gait_period: 0.5            # trot_timing and gait clock: one full trot cycle (s)  [0.5]
+  foot_clearance_target: 0.08 # foot_clearance: swing foot height (m) above its resting height that scores the full 1  [0.08]
+  heading_sigma: 0.25         # heading_hold: exp(-(heading error squared) / sigma), error in rad; smaller = stricter  [0.25]
+  heading_obs: false          # add the heading error (sin, cos) to the end of the observation: 50 -> 52 numbers  [true]
+  heading_command: false      # each step, turning-rate command = -gain * heading error (replaces ang_vel_yaw)  [true]
+  heading_command_gain: 0.5   # heading_command: rad/s of turning command per rad of heading error  [0.5]
+  heading_command_max: 1.0    # heading_command: largest turning command (rad/s)  [1.0]
+  heading_target_range: [0.0, 0.0]  # random offset (rad) of the target heading at reset, for practice turns; evaluation uses 0  [[-0.52, 0.52]]
+  leap_command: false         # leap signal (0/1) at the end of the observation (+1 number) and leap windows  [true]
+  leap_probability: 0.5       # share of training episodes with one leap window; evaluation: 0, or 1 at a fixed time  [0.5]
+  leap_time_range: [3.0, 15.0]  # start time (s) of the leap window  [[3.0, 15.0]]
+  leap_duration: 0.5          # length (s) of the leap window (signal = 1)  [0.5]
+  leap_recovery: 1.0          # time (s) after the window with the gait terms still off  [1.0]
+  leap_height_ref: 0.30       # leap_height: trunk height (m) that scores 0  [0.30]
+  leap_min_flight: 0.1        # leap_landing: flight (s) in the window needed to count as a leap  [0.1]
+  reward_scales:
+    tracking_lin_vel: 1.0     # forward/sideways speed matches the command
+    tracking_ang_vel: 0.5     # turning rate matches the command
+    lin_vel_z: -2.0           # vertical bouncing
+    ang_vel_xy: -0.05         # body rolling and pitching
+    orientation: -1.0         # body tilt
+    torques: -0.0002          # motor effort
+    action_rate: -0.01        # jerky changes between actions
+    # Stepping (gait) terms: off (0) by default. Planned starting values in brackets.
+    feet_air_time: 0.0        # air time per landing, min(air time, cap) - target  [1.0]
+    diagonal_mismatch: 0.0    # diagonal pairs (FL+RR, FR+RL) with one foot up, one down: 0-2  [-0.2]
+    feet_support: 0.0         # max(0, 2 - feet on the ground)  [-0.5]
+    feet_slip: 0.0            # sum of squared horizontal speed of feet on the ground  [-0.04]
+    default_pose: 0.0         # sum of squared joint offsets from the standing pose  [-0.05]
+    base_height: 0.0          # |trunk height - base_height_target| in metres  [-3.0]
+    feet_stance_time: 0.0     # per foot min(max(0, time on the ground - limit), cap), summed  [-0.1]
+    # Trot rewards that follow the gait clock: off (0) by default. Planned values in brackets.
+    trot_timing: 0.0          # share of feet (0-1) whose contact matches the clock's trot pattern  [1.0]
+    foot_clearance: 0.0       # swing feet: min(height, target) / target, summed (0-4)  [0.5]
+    # Keep the start heading: off (0) by default. Planned value in brackets.
+    heading_hold: 0.0         # exp(-(wrapped heading error squared) / heading_sigma) (0-1)  [0.5]
+    # Leap terms (need leap_command): off (0) by default. Planned values in brackets.
+    leap_flight: 0.0          # 1 per step in the leap window with no part of the robot on the floor  [2.0]
+    leap_height: 0.0          # max(0, trunk height - leap_height_ref) in the leap window (m)  [10.0]
+    leap_landing: 0.0         # 1 once at the end of the recovery time, after >= leap_min_flight of flight, if upright  [20.0]
+
+algorithm:
+  name: PPO
+  total_timesteps: 1_000_000
+  learning_rate: 3.0e-4
+  gamma: 0.99
+  batch_size: 64
+  n_steps: 2048               # per env: each update uses n_envs * n_steps samples
+  n_envs: 8                   # parallel envs (SubprocVecEnv), env i seeded with seed + i
+  n_epochs: 10                # passes over each rollout (SB3 default)
+  gae_lambda: 0.95            # GAE smoothing (SB3 default)
+  clip_range: 0.2             # PPO clipping (SB3 default)
+  ent_coef: 0.0               # entropy bonus (SB3 default)
+  log_std_init: 0.0           # starting action noise: std = e^value = 1.0 (SB3 default)
+  target_kl: null             # stop an update early above this KL; null = off (SB3 default)
+  policy_hidden_sizes: [256, 256]
+  widen_stats_steps: 0        # --init-from with new inputs: steps of the parent policy used to measure their
+                              # normalization statistics; 0 = mean 0 / variance 1 (as before) [20_000]
+
+logging:
+  log_dir: runs/
+  save_dir: models/
+  save_every_steps: 100_000
