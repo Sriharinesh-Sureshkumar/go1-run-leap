@@ -290,3 +290,21 @@ phase 4.0-7.5 s, then 500 control steps (10 s) after the leap ends. Same seeds a
 - L4 is not "better than the script" in any way that matters here; it matches it. The trigger and the clock still come from outside the network.
 
 **Verdict (owner):** pending.
+
+---
+
+## E1 - showcase media, plots and docs (Step E, 2026-12-07)
+
+**What:** no training. Side-by-side clip of the script and L4 (combined mode) on the same seed (2000) and the same
+trigger step, window 1.5 s before to 4.5 s after the trigger, 0.25x, ffmpeg labels "scripted" and
+"learned (imitation + RL)". Four plots whose numbers are read from results files. `docs/LEAP_LEARNING.md`, README,
+ROADMAP and CLAUDE.md updated.
+**Commands:** `python scripts/make_leap_media.py` (about 7 min of CPU rendering), `python scripts/make_leap_plots.py`.
+**Numbers for the clip's episode** (`results/leap_rl_L4_20261206-220815/media_traces.json`): script 0.30 s airborne,
+0.150 m rise; learned 0.30 s, 0.156 m; no falls; shadow renderer mismatches 0 for both. One episode is an example, not a result.
+**Files:** `media/videos/leap_scripted_vs_learned_0.25x.mp4` (2.8 MB), `media/videos/leap_scripted_vs_learned.gif`
+(9.0 MB, under the 10 MB limit; settings 8 fps, 720 px wide, 48 colours), `media/images/leap_*.png` (4 plots).
+**Checks:** largest tracked-size files: 10.5 MB (`running/videos/run_R_running_0.25x.mp4`), nothing over 50 MB; scan for
+secrets, e-mail, roll numbers and links to the old repo found nothing; `scripts/check_env.py --quick` 3/3 pass.
+
+**Verdict (owner):** pending.

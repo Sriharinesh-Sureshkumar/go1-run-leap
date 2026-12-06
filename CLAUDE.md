@@ -8,7 +8,7 @@ Guidance for Claude Code when working in this repository.
 **Run R** plus a **scripted (hand-written, not learned) leap**. The project goal is a **learned** leap:
 A record the scripted leap, B imitation, C RL fine-tune, D run -> leap -> run (`docs/ROADMAP.md`).
 
-Never describe the leap as learned until a learned policy actually does it. Do not invent numbers: take them
+The learned leap exists (final model L4, see `docs/LEAP_LEARNING.md`). Always word it honestly: "imitated from a script, then RL fine-tuned"; the trigger and the leap clock come from outside the network, so never call it fully learned. Do not invent numbers: take them
 from files in this repo (`docs/BASELINE_RESULTS.md` lists the sources).
 
 ## How the code fits together
@@ -26,6 +26,7 @@ from files in this repo (`docs/BASELINE_RESULTS.md` lists the sources).
   `results/<run_id>/config.yaml`. Without that config folder it silently falls back to the base config and gives
   wrong numbers, so never delete `results/ppo_flat_terrain_20261204-201155/`.
 - Leap inputs of the env (default off): `leap_command` adds one observation value at the end; with `leap_clock` it is the leap clock (0 outside the 66-step leap, then (k+1)/66), with `leap_phase_windows` the leap starts in valid gait-phase windows. `src/train.py` options `algorithm.freeze_actor_steps` (critic warm-up) and `algorithm.fix_last_input_stats` (keep the clock's normalization at mean 0 / variance 1). RL settings: `configs/leap_rl_config.yaml`; checks: `scripts/check_leap_env.py`.
+- Leap scripts (all in `scripts/`): `record_leap_demos.py` (A), `train_leap_clone.py` (B), `eval_leap_policy.py` (paired eval), `eval_leap_chain.py` (run-leap-run, 10 s), `check_running_drift.py`, `make_leap_media.py`, `make_leap_plots.py`. Run log: `results/RUNLOG.md`. Run them as `python scripts/x.py`, not `python -I` (they import each other).
 - `leap/scripted_leap.py`: Run R plus a timed crouch-and-push, starting in trot-phase windows. It is the teacher for imitation.
 - `assets/unitree_go1/` is MuJoCo Menagerie's Go1, copied unchanged (commit in `MENAGERIE_COMMIT`). Keep its LICENSE.
 - `models/` and `running/model/` hold the same Run R files. A model always needs its `..._vecnormalize_final.pkl`.

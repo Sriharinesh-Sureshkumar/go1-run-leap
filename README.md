@@ -8,8 +8,9 @@ This repo continues a university group project (Robot Autonomy 2026, group 01), 
 with PPO (Stable-Baselines3) to run straight at a commanded speed. This repo keeps only the parts needed to go
 further: the environment, training and evaluation code, the final running policy ("Run R") and the scripted leap.
 
-The next goal is to turn the leap from a hand-written script into something the robot **learns**: first by copying
-the script (imitation), then by improving it with reinforcement learning, and finally run -> leap -> run.
+The goal was to turn the leap from a hand-written script into something a neural network produces: first by copying
+the script (imitation), then by improving it with reinforcement learning, and finally run -> leap -> run. That is done
+(see below); the story and the limits are in [docs/LEAP_LEARNING.md](docs/LEAP_LEARNING.md).
 
 ## Baseline results (starting point)
 
@@ -34,14 +35,38 @@ Scripted leap on top of Run R, 20 episodes:
 **The baseline leap is scripted, not learned.** It is a hand-written crouch-and-push that starts in specific
 trot-phase windows. Earlier attempts to learn it with RL alone (Runs S and T) failed.
 
+## Learned leap (imitation + RL)
+
+![scripted vs learned](media/videos/leap_scripted_vs_learned.gif)
+
+A neural network (Run R's network plus one extra input, the leap clock) now produces the leap. It was **imitated from the
+script, then RL fine-tuned** (final model L4: `models/leap_rl_L4_20261206-220815_final.zip`). It is **not fully learned**:
+the moment the leap starts and the leap clock come from outside the network.
+
+Run -> leap -> run, 100 episodes, seeds 2000-2099, random trigger, 10 s of running after the leap
+(`results/leap_rl_L4_20261206-220815/eval/chain_final.json`):
+
+| Measure | Script | L4 (Run R + network only in the leap) | L4 (network everywhere) |
+|---|---|---|---|
+| Leap, land, stay standing 10 s | 100 of 100 | 100 of 100 | 100 of 100 |
+| Falls | 0 | 0 | 0 |
+| Heading change, leap end to 10 s after | 6.68 deg | 4.70 deg | 4.09 deg |
+
+The learned leap **matches** the script and is a few millimetres taller (+0.0025 m trunk rise combined, 100 paired
+episodes); it does not beat it in any way that matters. A stronger RL run (L5) leaped higher but ran worse and fell
+twice in 100 episodes, so it was not used. Details, plots and limits: [docs/LEAP_LEARNING.md](docs/LEAP_LEARNING.md);
+every run with its settings: [results/RUNLOG.md](results/RUNLOG.md).
+
 ## Roadmap
 
-Full plan: [docs/ROADMAP.md](docs/ROADMAP.md).
+Full plan: [docs/ROADMAP.md](docs/ROADMAP.md). All four steps are done:
 
-- **A. Record** the scripted leap (observations and actions).
-- **B. Imitation:** train a policy to copy it.
-- **C. RL fine-tune** of the imitation policy with PPO.
-- **D. Run -> leap -> run** in one policy.
+- **A. Record** the scripted leap (observations and actions). Done.
+- **B. Imitation:** train a policy to copy it. Done (L2).
+- **C. RL fine-tune** of the imitation policy with PPO. Done (L4 chosen).
+- **D. Run -> leap -> run** in one policy. Done (100 of 100 episodes, no falls).
+
+Not tried yet: a "leap now" flag instead of the leap clock, and having the network decide *when* to leap.
 
 ## Repository layout
 
@@ -55,11 +80,11 @@ Full plan: [docs/ROADMAP.md](docs/ROADMAP.md).
 ├── assets/unitree_go1/       Go1 robot model (MuJoCo Menagerie)
 ├── running/                  Run R: model, settings, evaluation, videos
 ├── leap/                     the scripted leap: code, evaluation, videos
-├── scripts/                  check_env.py and gait / heading / joint / leap statistics
-├── models/                   earlier runs' final models (Runs E to R)
+├── scripts/                  check_env.py, leap recording / cloning / evaluation / media / plots, statistics
+├── models/                   earlier runs' final models (Runs E to R), leap models L1 to L5 (L4 is the one used)
 ├── results/                  per-run settings, logs, curves, evaluation; SETTINGS_CHANGES.md
 ├── media/                    videos and images
-└── docs/                     SETUP.md, ROADMAP.md, BASELINE_RESULTS.md
+└── docs/                     SETUP.md, ROADMAP.md, BASELINE_RESULTS.md, LEAP_LEARNING.md
 ```
 
 ## Quick start
@@ -86,8 +111,8 @@ python src/evaluate.py --checkpoint running/model/ppo_flat_terrain_20261204-2011
 |---|---|
 | Run R running (preview GIF) | [running/videos/run_R_running_preview.gif](running/videos/run_R_running_preview.gif) |
 | Scripted leap (preview GIF) | [leap/videos/timed_leap_preview.gif](leap/videos/timed_leap_preview.gif) |
-| Learned leap demo video | TODO (after step B or C) |
-| Run -> leap -> run demo video | TODO (after step D) |
+| Scripted vs learned leap, side by side, 0.25x (label: scripted / learned (imitation + RL)) | [media/videos/leap_scripted_vs_learned_0.25x.mp4](media/videos/leap_scripted_vs_learned_0.25x.mp4), [GIF](media/videos/leap_scripted_vs_learned.gif) |
+| Plots (trunk height, models vs script, running drift, 10 s chain) | [media/images/](media/images/) |
 
 ## Acknowledgements
 
