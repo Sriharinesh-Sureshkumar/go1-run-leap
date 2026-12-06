@@ -80,9 +80,14 @@ def random_trigger(env, rng, t_min, t_max):
     return int(rng.choice(cands))
 
 
-def run_episode(env, policy, seed, start, sigma, rng, before, after):
-    """One episode. Returns (per-step samples within the kept window, rec for leap_numbers, ctrl)."""
-    ctrl = TimedLeap(policy, start, CROUCH_STEPS, PUSH_STEPS, HOLD_STEPS, CROUCH, PUSH, HOLD)
+def run_episode(env, policy, seed, start, sigma, rng, before, after, ctrl=None):
+    """One episode. Returns (per-step samples within the kept window, rec for leap_numbers, ctrl).
+
+    `ctrl` (optional) replaces the scripted controller, e.g. a learned one; it needs .start, .ends,
+    .stage(step) and .action(obs, step), like TimedLeap.
+    """
+    if ctrl is None:
+        ctrl = TimedLeap(policy, start, CROUCH_STEPS, PUSH_STEPS, HOLD_STEPS, CROUCH, PUSH, HOLD)
     stop = int(ctrl.ends[2]) + after
     obs, _ = env.reset(seed=seed)
     rec = {k: [] for k in ("stage", "airborne", "z", "xy", "heading", "fwd", "trot", "up")}

@@ -1,0 +1,61 @@
+# Run log: learned leap (runs L1, L2, ...)
+
+One entry per run: settings, command, numbers (with the file they came from), and the owner's verdict.
+Old runs (E to T) are in `results/runs_index.csv` and `results/SETTINGS_CHANGES.md`.
+Honest wording: "learned" here means "a neural network produced the leap". The leap is imitated from the
+script (and later RL fine-tuned); the trigger and the leap clock are given from outside the network.
+
+---
+
+## L1: behaviour cloning of the scripted leap into Run R + leap clock (2026-12-06)
+
+**What:** Run R's network with ONE extra input, the leap clock (0 = no leap, else (steps since trigger + 1) / 66),
+added to the first layer of actor and critic with weights that start at exactly 0. Actor trained by supervised
+learning (behaviour cloning) on `data/leap_demos/demos_v1.npz` (159,197 samples, 600 episodes, noise 0 / 0.05 / 0.10;
+labels = clean expert action). Design: D2, combined network (Step B.1).
+
+**Settings** (`results/leap_clone_L1/config.json`): start from `running/model/ppo_flat_terrain_20261204-201155_final.zip`;
+Adam, lr 0.001, batch 512, 40 epochs, seed 0; loss = MSE of the action clipped to [-1, 1] vs the label; validation =
+episodes with index % 5 == 0 (120 episodes); best-validation weights kept (epoch 40).
+
+**Commands:**
+```
+python scripts/train_leap_clone.py --name leap_clone_L1        # about 30 s
+python scripts/eval_leap_policy.py --name leap_clone_L1        # about 45 s
+```
+**Files:** `models/leap_clone_L1_final.zip`, `models/leap_clone_L1_vecnormalize_final.pkl`,
+`results/leap_clone_L1/` (`train.log`, `train_log.csv`, `config.json`, `eval/E1.json`, `eval/E2.json`).
+
+**Checks and numbers**
+- Identity check (`train.log`): with the new weights at 0, the extended network gives exactly Run R's outputs
+  (max |action difference| 0, max |value difference| 0 on 20,000 samples with random clock values).
+- Validation loss (`train_log.csv`): 0.21325 at the start (= Run R) to 0.00387 at epoch 40. Crouch stage 1.46332 to
+  0.09397 and still falling at epoch 40, so not converged.
+- Simulator, 20 episodes per set, deterministic, same seeds and triggers for all three controllers
+  (`results/leap_clone_L1/eval/E1.json`, `E2.json`). E1 = baseline set (seeds 0-19, phase 0.571). E2 = held-out set
+  (seeds 2000-2019, random trigger phases in the valid windows).
+
+| Set | Controller | Success | Falls | Airborne (s) | Trunk rise (m) | Forward (m) | Lowest upright | Speed after (m/s) |
+|---|---|---|---|---|---|---|---|---|
+| E1 | script | 20/20 | 0 | 0.283 | 0.144 | 0.022 | 0.951 | 1.364 |
+| E1 | L1 chained | 20/20 | 0 | 0.294 | 0.149 | 0.049 | 0.942 | 1.378 |
+| E1 | L1 combined | 20/20 | 0 | 0.294 | 0.149 | 0.053 | 0.946 | 1.38 |
+| E2 | script | 20/20 | 0 | 0.307 | 0.157 | 0.076 | 0.941 | 1.415 |
+| E2 | L1 chained | 14/20 | 2 | 0.234 | 0.123 | 0.063 | 0.446 | 1.363 |
+| E2 | L1 combined | 14/20 | 2 | 0.244 | 0.126 | 0.067 | 0.479 | 1.373 |
+
+Criteria (B.1 proposal): all four met on E1 (chained and combined). On E2 criteria 1, 2 and 3 FAIL for both modes
+(criterion 4, no fall after the script ends, passes: both falls were during the leap).
+
+**Why E2 fails (measured):**
+- All 6 failed E2 episodes have trigger phase 0.143 to 0.171 (first valid window); every episode at 0.514 to 0.686
+  works, including 0.571 (the baseline's phase), which is why E1 passes.
+- The network's crouch error is almost all in the FIRST crouch step (clock = 0.0152): mean squared error 0.637 there
+  vs about 0.001 for steps 1 to 6. At that step it outputs about +0.35 / -0.38 (thigh / calf) instead of +1 / -1.
+- One-off diagnostic (not a saved script): E2, combined mode, with ONLY the first crouch step replaced by the
+  script's pose: 20/20 success, 0 falls, 0.307 s airborne, 0.158 m rise, lowest upright 0.932. So the weak first
+  step causes the failures.
+- Likely reason (plausible, not proven): the network must switch from "run" to "crouch" on a clock change of only
+  0.015, and 40 epochs were not enough (crouch loss still falling).
+
+**Verdict (owner):** pending.
