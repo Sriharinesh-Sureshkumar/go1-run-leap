@@ -22,6 +22,9 @@ seeds and the same trigger step.
 | C | L4 | RL, learning rate 3e-5, 1M steps | no falls; trunk rise +0.0025 m over the script (100 paired episodes) |
 | C | L5 | RL, learning rate 1e-4, 2M steps | taller leap but worse running, shorter forward, 2 falls in 100 (chained); **not used** |
 | D | D1 | run -> leap -> run, L4, 100 episodes, 10 s after the leap | **minimum goal met 100/100** in both modes |
+| variant | F1 | Flag-only imitation: the extra input is 1 on the first leap step only, 0 otherwise (no clock) | meets all criteria; about 1 mm lower than the clock version |
+| variant | F2, F3 | RL on F1 (L3 / L4 recipe) | no gain: a bit lower, 1 to 3 falls in 100, mostly learned to run faster |
+| P1 | T, seeds | Final test set (seeds 5000-5099) and imitation retrained with seeds 1, 2 (clock and flag) | L4 still +3 mm trunk rise; all six imitation networks 100/100, no falls |
 
 Success of a leap: at least 0.2 s with no part of the robot touching the floor, and no fall.
 
@@ -65,12 +68,23 @@ L5 looked better at first (combined: +0.0111 m rise, +0.0104 m forward). Two che
 | Staying upright after landing | The leap clock (0 / (k+1)/66) |
 | Running (Run R, unchanged weights as the starting point) | The success definition and the reward weights (5 / 20 / 20) |
 
+## Final test, seeds and the flag-only variant (P1)
+
+All tables are generated from result files into [RESULTS_FINAL.md](RESULTS_FINAL.md). Final test set T = seeds 5000-5099, never used for any
+decision. L4 against the script on T (combined): trunk rise +0.0031 m (+0.0021 to +0.0041), airborne +0.0010 s and forward +0.0009 m (both
+inside the uncertainty), 100/100 leaps, 0 falls. The flag-only network (F1, a one-step "leap now" pulse) also reproduces the script
+(100/100, 0 falls, rise -0.0019 m) and is a little weaker than the clock version in all three training seeds. RL on it (F2, F3) did not help.
+
+![final test](../media/images/final_test_models.png)
+![clock vs flag](../media/images/clock_vs_flag_seeds.png)
+
 ## Limits
 
-- One trained network per step (seed 0); no other seeds, no action noise, flat terrain only, simulation only.
+- Imitation was repeated over three training seeds (clock and flag); RL was run once per recipe. No action noise, flat terrain only, simulation only.
 - L4 does not beat the script by a useful margin; the gain over it is millimetres.
 - The 10 s window comparison table has no confidence intervals; the L4 vs script paired numbers (E2) do.
-- A variant where the network only gets a "leap now" flag (no clock) was not tried.
+- Not tested: robustness to noise, pushes and friction; command and start-time sweeps; other RL settings; several RL seeds.
+- On the final test L4 in chained mode had 1 fall in 100 episodes (script 0; combined 0). 100 episodes cannot rank the two modes.
 
 ## Reproduce
 

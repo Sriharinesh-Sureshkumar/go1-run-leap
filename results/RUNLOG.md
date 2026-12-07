@@ -428,3 +428,16 @@ forward clock -0.0009 / -0.0011 / -0.0006 m, flag -0.0040 / -0.0015 / -0.0016 m.
 - Not tested: robustness (noise, pushes, friction), command and trigger sweeps, other RL seeds.
 
 **Verdict (owner):** pending.
+
+---
+
+## E2 - final README and docs (2026-12-07)
+
+**What:** no runs. `README.md` rewritten (summary, results at a glance, four mermaid diagrams: build pipeline, network and control loop,
+leap timeline, evaluation protocol; plus a "what is learned and what is not" table; run history; limits; layout; quick start). `docs/LEAP_LEARNING.md`
+updated with the flag-only variant, the final test and the seed check (the old line "flag-only was not tried" is gone), `docs/ROADMAP.md`
+and `CLAUDE.md` updated. All numbers in the README come from `docs/RESULTS_FINAL.md`, `results/RUNLOG.md` and the eval JSON files.
+Checks: no broken relative links, no secrets, largest file 10.5 MB. The mermaid diagrams were not rendered here (no renderer installed);
+they follow GitHub's mermaid syntax and should be previewed on GitHub or in VS Code.
+
+**Verdict (owner):** pending.

@@ -1,6 +1,6 @@
 # Roadmap: from a scripted leap to a learned leap
 
-**Status (2026-12-07): A to D are done** (final model L4). Results and limits: [LEAP_LEARNING.md](LEAP_LEARNING.md). The text below is the original plan.
+**Status (2026-12-07): A to D are done** (final model L4). Afterwards: flag-only variant (F1-F3), final test set and training-seed check (P1). Results and limits: [LEAP_LEARNING.md](LEAP_LEARNING.md). The text below is the original plan.
 
 **Goal:** a policy that runs, leaps, and keeps running (run -> leap -> run), where the leap is **learned**,
 not scripted. The baseline leap (`leap/`) is hand-written. Earlier attempts to learn it with RL alone
