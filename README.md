@@ -6,8 +6,8 @@ learning** (PPO, [Stable-Baselines3](https://github.com/DLR-RM/stable-baselines3
 
 ![Scripted leap vs learned leap, same seed, 0.25x slow motion](media/videos/leap_scripted_vs_learned.gif)
 
-*Left: the hand-written script. Right: the network (L4). Same robot, same seed, same moment of the trot cycle, 0.25x. Full-quality
-clip: [media/videos/leap_scripted_vs_learned_0.25x.mp4](media/videos/leap_scripted_vs_learned_0.25x.mp4).*
+*Left: the hand-written script. Right: the network (L4). Same robot, same seed, same moment of the trot cycle, 0.25x slow motion; the GIF shows
+the leap and the landing. Full clip, smoother and sharper: [media/videos/leap_scripted_vs_learned_0.25x.mp4](media/videos/leap_scripted_vs_learned_0.25x.mp4).*
 
 > **Honest summary.** The leap is **not fully learned**. The network produces the crouch, push and landing, but *when* the leap
 > starts (the trigger) and the leap clock come from outside the network. The learned leap **matches** the scripted one and is about

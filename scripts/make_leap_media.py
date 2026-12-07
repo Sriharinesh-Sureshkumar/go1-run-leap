@@ -77,15 +77,17 @@ def record(env, ctrl, seed, first, last, path, slowmo):
     return rec, recorder
 
 
-def label_and_stack(left, right, out_mp4, out_gif, gif_fps, gif_width):
+def label_and_stack(left, right, out_mp4, out_gif, gif_fps, gif_width, gif_start, gif_seconds):
     flt = (f"[0:v]drawtext=fontfile={FONT}:text='scripted':fontcolor=white:fontsize=30:box=1:boxcolor=black@0.55:boxborderw=8:x=14:y=12[a];"
            f"[1:v]drawtext=fontfile={FONT}:text='learned (imitation + RL)':fontcolor=white:fontsize=30:box=1:boxcolor=black@0.55:boxborderw=8:x=14:y=12[b];"
            "[a][b]hstack=inputs=2[v]")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(left), "-i", str(right), "-filter_complex", flt, "-map", "[v]",
                     "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "26", "-movflags", "+faststart", str(out_mp4)], check=True)
     pal = f"fps={gif_fps},scale={gif_width}:-1:flags=lanczos"
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(out_mp4), "-vf",
-                    f"{pal},split[s0][s1];[s0]palettegen=max_colors=48[p];[s1][p]paletteuse=dither=none", str(out_gif)], check=True)
+    # GIF: only the part around the leap (video seconds gif_start .. +gif_seconds), 25 fps, so it stays smooth and under 10 MB
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", str(gif_start), "-t", str(gif_seconds), "-i", str(out_mp4), "-vf",
+                    f"{pal},split[s0][s1];[s0]palettegen=max_colors=56:stats_mode=diff[p];[s1][p]paletteuse=dither=none:diff_mode=rectangle",
+                    str(out_gif)], check=True)
 
 
 def main():
@@ -95,8 +97,10 @@ def main():
     parser.add_argument("--before", type=float, default=1.5, help="seconds before the trigger")
     parser.add_argument("--after", type=float, default=4.5, help="seconds after the trigger")
     parser.add_argument("--slowmo", type=float, default=0.25)
-    parser.add_argument("--gif-fps", type=int, default=8)
-    parser.add_argument("--gif-width", type=int, default=720)
+    parser.add_argument("--gif-fps", type=int, default=25)
+    parser.add_argument("--gif-start", type=float, default=5.0, help="GIF starts this many seconds into the (slow-motion) video")
+    parser.add_argument("--gif-seconds", type=float, default=9.0)
+    parser.add_argument("--gif-width", type=int, default=680)
     args = parser.parse_args()
     env, run_r = load_run_r()
     learner = load_learner(args.name)
@@ -118,7 +122,7 @@ def main():
                    "mode": "combined", **out}, f, indent=1)
     mp4 = ROOT / "media" / "videos" / "leap_scripted_vs_learned_0.25x.mp4"
     gif = ROOT / "media" / "videos" / "leap_scripted_vs_learned.gif"
-    label_and_stack(tmp / "scripted.mp4", tmp / "learned.mp4", mp4, gif, args.gif_fps, args.gif_width)
+    label_and_stack(tmp / "scripted.mp4", tmp / "learned.mp4", mp4, gif, args.gif_fps, args.gif_width, args.gif_start, args.gif_seconds)
     for p in (tmp / "scripted.mp4", tmp / "learned.mp4"):
         p.unlink()
     tmp.rmdir()
