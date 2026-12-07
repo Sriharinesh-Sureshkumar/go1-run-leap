@@ -29,3 +29,6 @@ MUJOCO_LOG.TXT
 
 # Per-run checkpoint videos: copy a showcase clip into media/videos/ to keep it
 media/videos/*/
+
+# Recorded datasets (large, re-creatable with scripts/record_leap_demos.py)
+/data/

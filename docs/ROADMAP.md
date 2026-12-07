@@ -1,5 +1,7 @@
 # Roadmap: from a scripted leap to a learned leap
 
+**Status (2026-12-07): A to D are done** (final model L4). Afterwards: flag-only variant (F1-F3), final test set and training-seed check (P1). Results and limits: [LEAP_LEARNING.md](LEAP_LEARNING.md). The text below is the original plan.
+
 **Goal:** a policy that runs, leaps, and keeps running (run -> leap -> run), where the leap is **learned**,
 not scripted. The baseline leap (`leap/`) is hand-written. Earlier attempts to learn it with RL alone
 (Runs S and T, see `docs/BASELINE_RESULTS.md`) failed. So the plan uses the scripted leap as a teacher.
@@ -23,6 +25,6 @@ rise (`docs/BASELINE_RESULTS.md`).
   signal would add one.
 - How many recorded leaps are enough? Decide by looking at the imitation result, not in advance.
 
-## Media (TODO)
+## Media
 
-Demo video of the learned leap and a short write-up, after step C or D. Placeholders are marked TODO in `README.md`.
+Done: `media/videos/leap_scripted_vs_learned_0.25x.mp4` (+ GIF), plots in `media/images/`, write-up in `LEAP_LEARNING.md`.

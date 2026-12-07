@@ -171,6 +171,9 @@ class QuadrupedEnv(gym.Env):
         leap_recovery=1.0,
         leap_height_ref=0.30,
         leap_min_flight=0.1,
+        leap_clock=False,
+        leap_pulse=False,
+        leap_phase_windows=None,
         min_base_height=0.15,
         max_tilt_deg=60.0,
         render_width=640,
@@ -221,6 +224,15 @@ class QuadrupedEnv(gym.Env):
         self.leap_recovery = leap_recovery                # time (s) after the window with the gait terms still off
         self.leap_height_ref = leap_height_ref            # leap_height: trunk height (m) that scores 0
         self.leap_min_flight = leap_min_flight            # leap_landing: flight (s) needed in the window to count as a leap
+        self.leap_clock = bool(leap_clock)                # the leap input is a clock (0 outside the window, then (k+1)/window steps) instead of 0/1
+        self.leap_phase_windows = None if leap_phase_windows is None else [tuple(w) for w in leap_phase_windows]
+        self.leap_pulse = bool(leap_pulse)                # flag-only: the leap input is 1.0 on the first leap step only, else 0
+        if self.leap_pulse and (not self.leap_command or self.leap_clock):
+            raise ValueError("leap_pulse needs leap_command: true and leap_clock: false")
+        if self.leap_clock and not self.leap_command:
+            raise ValueError("leap_clock needs leap_command: true (it replaces the 0/1 leap signal by a clock)")
+        if self.leap_phase_windows is not None and not self.leap_command:
+            raise ValueError("leap_phase_windows needs leap_command: true")
 
         # Load the robot. The physics runs at sim_dt; the policy acts every
         # control_dt, holding each action for frame_skip physics steps.
@@ -355,8 +367,40 @@ class QuadrupedEnv(gym.Env):
             error = self.heading_error()
             parts.append([np.sin(error), np.cos(error)])
         if self.leap_command:
-            parts.append([1.0 if self.leap_phase() == "window" else 0.0])
+            if self.leap_clock:
+                parts.append([self._leap_clock_value()])
+            elif self.leap_pulse:
+                parts.append([1.0 if self.leap_phase() == "window" and self.step_count == self.leap_start_step else 0.0])
+            else:
+                parts.append([1.0 if self.leap_phase() == "window" else 0.0])
         return np.concatenate(parts).astype(np.float32)
+
+    def _leap_clock_value(self):
+        """0 outside the leap window; inside it (k + 1) / window_steps, k = steps since the leap start (0-based).
+
+        Same definition as the leap clock of the recorded demos (scripts/train_leap_clone.py, leap_clock()):
+        with a 66-step window the value runs from 1/66 at the first leap step to 1 at the last.
+        """
+        if self.leap_phase() != "window":
+            return 0.0
+        window = round(self.leap_duration / self.dt)
+        return (self.step_count - self.leap_start_step + 1) / window
+
+    def _phase_at(self, step):
+        """Gait phase at a control step, as gait_phase() computes it."""
+        return round(step * self.dt / self.gait_period, 9) % 1.0
+
+    def _pick_leap_start(self, first):
+        """First leap step: `first`, or with leap_phase_windows a random step at or after it whose gait phase is
+        inside one of the windows (searched over the next two gait cycles)."""
+        if self.leap_phase_windows is None:
+            return first
+        span = 2 * round(self.gait_period / self.dt) + 2
+        cands = [s for s in range(first, first + span)
+                 if any(lo - 1e-9 <= self._phase_at(s) <= hi + 1e-9 for lo, hi in self.leap_phase_windows)]
+        if not cands:
+            raise ValueError("leap_phase_windows contain no control-step phase")
+        return int(self.np_random.choice(cands))
 
     def _trot_timing_term(self, contacts, phase):
         """Share (0 to 1) of feet whose contact matches the trot pattern at this phase.
@@ -466,7 +510,7 @@ class QuadrupedEnv(gym.Env):
         self.leap_start_step, self.leap_flight_steps, self.airborne = None, 0, False
         if self.leap_command and self.leap_probability > 0:  # no random draw when off, so older runs reproduce exactly
             if self.np_random.uniform() < self.leap_probability:
-                self.leap_start_step = round(self.np_random.uniform(*self.leap_time_range) / self.dt)
+                self.leap_start_step = self._pick_leap_start(round(self.np_random.uniform(*self.leap_time_range) / self.dt))
         return self._get_obs(), self._get_info()
 
     def step(self, action):

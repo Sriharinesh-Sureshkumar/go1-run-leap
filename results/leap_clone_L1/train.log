@@ -1,0 +1,17 @@
+identity check on 20000 samples with random clock: max |action difference| 0.00e+00, max |value difference| 0.00e+00
+train 127277 samples (480 episodes), val 31920 samples (120 episodes)
+epoch 0 (= Run R): val loss 0.21325 | run_before 0.00000 crouch 1.46332 push 1.83717 hold 0.60642 run_after 0.00000
+/home/benirbat/robot-autonomy/go1-run-leap/scripts/train_leap_clone.py:166: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  tot += float(loss) * len(b)
+epoch 1: train 0.02701 | val 0.01183 | run_before 0.00095 crouch 0.18727 push 0.04554 hold 0.00931 run_after 0.00723 | 1 s
+epoch 5: train 0.00721 | val 0.00724 | run_before 0.00058 crouch 0.17308 push 0.00576 hold 0.00344 run_after 0.00266 | 3 s
+epoch 10: train 0.00624 | val 0.00642 | run_before 0.00072 crouch 0.16073 push 0.00909 hold 0.00167 run_after 0.00193 | 7 s
+epoch 15: train 0.00588 | val 0.00625 | run_before 0.00074 crouch 0.15921 push 0.00912 hold 0.00149 run_after 0.00168 | 10 s
+epoch 20: train 0.00571 | val 0.00581 | run_before 0.00046 crouch 0.15770 push 0.00764 hold 0.00101 run_after 0.00126 | 13 s
+epoch 25: train 0.00560 | val 0.00558 | run_before 0.00035 crouch 0.15761 push 0.00653 hold 0.00060 run_after 0.00107 | 16 s
+epoch 30: train 0.00540 | val 0.00565 | run_before 0.00061 crouch 0.15519 push 0.00389 hold 0.00073 run_after 0.00132 | 20 s
+epoch 35: train 0.00531 | val 0.00534 | run_before 0.00090 crouch 0.13655 push 0.00891 hold 0.00056 run_after 0.00140 | 23 s
+epoch 40: train 0.00378 | val 0.00387 | run_before 0.00073 crouch 0.09397 push 0.00222 hold 0.00075 run_after 0.00150 | 29 s
+best epoch 40: val loss 0.00387 | run_before 0.00073 crouch 0.09397 push 0.00222 hold 0.00075 run_after 0.00150
+saved models/leap_clone_L1_final.zip, models/leap_clone_L1_vecnormalize_final.pkl, results/leap_clone_L1/
