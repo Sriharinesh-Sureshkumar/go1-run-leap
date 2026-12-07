@@ -4,10 +4,13 @@ A Unitree Go1 quadruped that **runs, leaps and keeps running** in simulation ([M
 produced by a **neural network** that was **imitated from a hand-written script and then fine-tuned with reinforcement
 learning** (PPO, [Stable-Baselines3](https://github.com/DLR-RM/stable-baselines3)).
 
-![Scripted leap vs learned leap, same seed, 0.25x slow motion](media/videos/leap_scripted_vs_learned.gif)
+<p align="center">
+  <img src="media/videos/leap_scripted_vs_learned.gif" alt="Scripted leap (blue frame) vs learned leap (orange frame), same seed, 0.25x slow motion" width="680">
+</p>
 
-*Left: the hand-written script. Right: the network (L4). Same robot, same seed, same moment of the trot cycle, 0.25x slow motion; the GIF shows
-the leap and the landing. Full clip, smoother and sharper: [media/videos/leap_scripted_vs_learned_0.25x.mp4](media/videos/leap_scripted_vs_learned_0.25x.mp4).*
+<p align="center"><em>Left (blue): the hand-written script. Right (orange): the network (L4). Same robot, same seed, same moment of the trot cycle,
+0.25x slow motion; the GIF shows the leap and the landing.<br>
+Full clip, smoother and sharper: <a href="media/videos/leap_scripted_vs_learned_0.25x.mp4">media/videos/leap_scripted_vs_learned_0.25x.mp4</a>.</em></p>
 
 > **Honest summary.** The leap is **not fully learned**. The network produces the crouch, push and landing, but *when* the leap
 > starts (the trigger) and the leap clock come from outside the network. The learned leap **matches** the scripted one and is about

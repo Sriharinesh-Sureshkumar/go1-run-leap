@@ -5,7 +5,7 @@ Usage (from the repository root, venv active, MUJOCO_GL=egl):
 
 Records one episode twice (script: Run R + timed leap; learned: L4 network everywhere, clock = 0 outside the leap),
 only the window from `--before` s before to `--after` s after the leap trigger, at physics sub-step resolution,
-slowed to 0.25x. ffmpeg then labels the halves "scripted" and "learned (imitation + RL)" and puts them side by side.
+slowed to 0.25x. ffmpeg then labels the halves (blue frame = scripted, orange frame = learned, dark gap with 'vs') "scripted" and "learned (imitation + RL)" and puts them side by side.
 Also saves the trunk-height / airborne traces of both runs (results/<name>/media_traces.json) for the plots.
 Outputs: media/videos/leap_scripted_vs_learned_0.25x.mp4 and media/videos/leap_scripted_vs_learned.gif
 """
@@ -78,9 +78,12 @@ def record(env, ctrl, seed, first, last, path, slowmo):
 
 
 def label_and_stack(left, right, out_mp4, out_gif, gif_fps, gif_width, gif_start, gif_seconds):
-    flt = (f"[0:v]drawtext=fontfile={FONT}:text='scripted':fontcolor=white:fontsize=30:box=1:boxcolor=black@0.55:boxborderw=8:x=14:y=12[a];"
-           f"[1:v]drawtext=fontfile={FONT}:text='learned (imitation + RL)':fontcolor=white:fontsize=30:box=1:boxcolor=black@0.55:boxborderw=8:x=14:y=12[b];"
-           "[a][b]hstack=inputs=2[v]")
+    box = "drawtext=fontfile={f}:text='{t}':fontcolor=white:fontsize=30:box=1:boxcolor=black@0.55:boxborderw=8:x=14:y=12"
+    frame = "drawbox=x=0:y=0:w=640:h=480:color={c}:t=5"
+    # blue frame = scripted, orange frame = learned, dark gap (64 px) between them with "vs" in the middle
+    flt = (f"[0:v]{box.format(f=FONT, t='scripted')},{frame.format(c='0x58a6ff')},pad=704:480:0:0:color=0x0d1117[a];"
+           f"[1:v]{box.format(f=FONT, t='learned (imitation + RL)')},{frame.format(c='0xf0883e')}[b];"
+           f"[a][b]hstack=inputs=2[v0];[v0]drawtext=fontfile={FONT}:text='vs':fontcolor=white:fontsize=28:x=672-text_w/2:y=(h-text_h)/2[v]")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(left), "-i", str(right), "-filter_complex", flt, "-map", "[v]",
                     "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "26", "-movflags", "+faststart", str(out_mp4)], check=True)
     pal = f"fps={gif_fps},scale={gif_width}:-1:flags=lanczos"

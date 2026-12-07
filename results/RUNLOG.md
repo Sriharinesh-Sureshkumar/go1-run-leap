@@ -303,7 +303,7 @@ ROADMAP and CLAUDE.md updated.
 **Numbers for the clip's episode** (`results/leap_rl_L4_20261206-220815/media_traces.json`): script 0.30 s airborne,
 0.150 m rise; learned 0.30 s, 0.156 m; no falls; shadow renderer mismatches 0 for both. One episode is an example, not a result.
 **Files:** `media/videos/leap_scripted_vs_learned_0.25x.mp4` (2.8 MB), `media/videos/leap_scripted_vs_learned.gif`
-(first version 9.0 MB at 8 fps looked jerky; replaced on 2026-12-07 by a trimmed 9 s version around the leap: 25 fps, 680 px wide, 56 colours, 8.2 MB), `media/images/leap_*.png` (4 plots).
+(first version 9.0 MB at 8 fps looked jerky; replaced on 2026-12-07 by a trimmed 9 s version around the leap: 25 fps, 680 px wide, 56 colours, 8.2 MB; then re-rendered with a blue frame for the script, an orange frame for the learned network and a dark gap with "vs" between them: mp4 2.8 MB, GIF 7.0 MB; same episode numbers as before), `media/images/leap_*.png` (4 plots).
 **Checks:** largest tracked-size files: 10.5 MB (`running/videos/run_R_running_0.25x.mp4`), nothing over 50 MB; scan for
 secrets, e-mail, roll numbers and links to the old repo found nothing; `scripts/check_env.py --quick` 3/3 pass.
 
