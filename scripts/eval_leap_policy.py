@@ -100,7 +100,7 @@ def main():
     parser.add_argument("--modes", nargs="+", default=["chained", "combined"], choices=["chained", "combined"])
     parser.add_argument("--episodes", type=int, default=20)
     parser.add_argument("--label", default="", help="added to the output file names, e.g. n100 (so the 20-episode files are kept)")
-    parser.add_argument("--sets", nargs="+", default=["E1", "E2"], choices=["E1", "E2"], help="evaluation sets to run")
+    parser.add_argument("--sets", nargs="+", default=["E1", "E2"], choices=["E1", "E2", "T"], help="evaluation sets to run (T = final test set, seeds 5000+, never used for any decision)")
     args = parser.parse_args()
     env, run_r = load_run_r()
     learner = load_learner(args.name, args.tag)
@@ -109,7 +109,7 @@ def main():
     out_dir = ROOT / "results" / args.name / "eval"
     out_dir.mkdir(parents=True, exist_ok=True)
     all_ok = {}
-    for set_name, seed0 in [x for x in (("E1", 0), ("E2", 2000)) if x[0] in args.sets]:
+    for set_name, seed0 in [x for x in (("E1", 0), ("E2", 2000), ("T", 5000)) if x[0] in args.sets]:
         starts = []
         for i in range(args.episodes):
             if set_name == "E1":

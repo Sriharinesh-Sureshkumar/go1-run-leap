@@ -394,3 +394,37 @@ While cleaning up I also deleted F1's `eval/*.json` by mistake (a too wide glob)
 - Not tested: other RL settings (rewards, learning rates), several seeds.
 
 **Verdict (owner):** pending (suggestion: leave item 8 here and continue with P1).
+
+---
+
+## P1 - final test set, seed check, ablation (2026-12-07)
+
+**What:** no new method. (1) A **final test set T**: seeds 5000-5099, random trigger 4-10 s in the valid gait windows, never used for
+recording (1000-1599), training, choosing a model (E1 0-19, E2 2000-2099) or the reward measurement (3000-3019). (2) The imitation recipe
+retrained with training seeds 1 and 2 (clock: `leap_clone_L2_s1`, `_s2`; flag-only: `leap_flag_F1_s1`, `_s2`; 200 epochs, nothing else
+changed). (3) Ablation table and clock-vs-flag figure, generated from files by `scripts/make_final_tables.py` into
+`docs/RESULTS_FINAL.md`, `media/images/final_test_models.png`, `media/images/clock_vs_flag_seeds.png`.
+**Commands:**
+```
+python scripts/eval_leap_policy.py --name <model> --sets T --episodes 100 --label test        # added set T; combined only for L5, F3 and the seed models
+python scripts/train_leap_clone.py --name leap_clone_L2_s1 --epochs 200 --seed 1              # and _s2; flag: leap_flag_F1_s1/_s2 with --input-mode pulse
+python scripts/check_running_drift.py leap_clone_L2   leap_flag_F1 leap_flag_F3_20261207-091632 leap_clone_L2_s1 leap_clone_L2_s2 leap_flag_F1_s1 leap_flag_F1_s2
+python scripts/make_final_tables.py
+```
+(`$L4`, `$L5`, `$F3` = the run ids of L4, L5 and F3.) Files: `results/<model>/eval/T_test.json`, `results/running_drift.json` (now holds all models).
+
+**Numbers** (all tables with intervals: `docs/RESULTS_FINAL.md`). Script on T: 100/100 leaps OK, 0 falls, 0.305 s airborne, 0.155 m rise.
+Model minus script, trunk rise (95 % interval): L2 -0.0007 m (-0.0012 to -0.0001); **L4 combined +0.0031 m (+0.0021 to +0.0041)**, 100/100, 0 falls;
+L4 chained +0.0018 m, 99/100 (1 fall: seed 5005, command 1.923 m/s, after the leap); L5 combined +0.0114 m (+0.0147 m forward, but see its running drift 14.05 deg);
+F1 -0.0019 m; F3 -0.0059 m, 99/100. Airborne time and forward distance for L4: not different from the script (+0.0010 s, +0.0009 m, intervals include 0).
+Seed check (imitation only, T, combined): all six networks 100/100 with 0 falls; rise minus script clock -0.0007 / +0.0002 / -0.0005 m, flag -0.0019 / -0.0015 / -0.0006 m;
+forward clock -0.0009 / -0.0011 / -0.0006 m, flag -0.0040 / -0.0015 / -0.0016 m. Running with no leap: clock 1.353-1.363 m/s, flag 1.322-1.352 m/s (Run R 1.359).
+
+**What this shows, honestly:**
+- L4 was picked using E2; on seeds it never saw, it still beats the script on trunk rise by +0.0031 m (E2: +0.0025 m). Real, but 3 mm.
+- Imitation alone is reproducible: three training seeds of each variant all match the script within 2 mm of rise, with no falls.
+- Clock is a hair better than flag-only in all three seed pairs (about 1 mm in rise, up to 2.5 mm in forward distance), and its running stays closer to Run R. The flag-only network is a valid but slightly weaker option.
+- L4 chained had 1 fall in 100 on fresh seeds (script 0), so "no falls" holds for the combined network, not for every mode; with 100 episodes this is not enough to rank them.
+- Not tested: robustness (noise, pushes, friction), command and trigger sweeps, other RL seeds.
+
+**Verdict (owner):** pending.

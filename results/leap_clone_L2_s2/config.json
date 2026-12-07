@@ -1,0 +1,34 @@
+{
+  "name": "leap_clone_L2_s2",
+  "start_from": "running/model/ppo_flat_terrain_20261204-201155_final.zip",
+  "data": "data/leap_demos/demos_v1.npz",
+  "inputs": 51,
+  "input_mode": "clock",
+  "new_input": "leap clock",
+  "loss": "MSE of action clipped to [-1,1] vs clean label",
+  "optimizer": "Adam",
+  "lr": 0.001,
+  "batch": 512,
+  "epochs": 200,
+  "seed": 2,
+  "val_split": "episodes with index % 5 == 0",
+  "best_epoch": 186,
+  "identity_check_max_abs_action_diff": 0.0,
+  "identity_check_max_abs_value_diff": 0.0,
+  "val_loss_run_r_start": {
+    "all": 0.21325084567070007,
+    "run_before": 9.398212561645674e-15,
+    "crouch": 1.4633196592330933,
+    "push": 1.837165117263794,
+    "hold": 0.6064168810844421,
+    "run_after": 1.0242485028524873e-14
+  },
+  "val_loss_best": {
+    "all": 0.0005194175755605102,
+    "run_before": 9.278922516386956e-05,
+    "crouch": 0.007223738357424736,
+    "push": 0.0022529810667037964,
+    "hold": 5.347124897525646e-05,
+    "run_after": 0.0005039883544668555
+  }
+}
