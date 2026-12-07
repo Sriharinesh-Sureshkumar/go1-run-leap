@@ -1,0 +1,103 @@
+experiment_name: leap_flag_F3
+seed: 42
+env:
+  name: QuadrupedEnv
+  robot: go1
+  max_episode_steps: 500
+  render: false
+  sim_dt: 0.004
+  control_dt: 0.02
+  action_scale: 0.25
+  reset_noise: 0.1
+  command_ranges:
+    lin_vel_x:
+    - 1.0
+    - 2.0
+    lin_vel_y:
+    - 0.0
+    - 0.0
+    ang_vel_yaw:
+    - 0.0
+    - 0.0
+  tracking_sigma: 0.25
+  only_positive_rewards: true
+  air_time_target: 0.25
+  air_time_cap: 0.5
+  air_time_min_command: 0.1
+  base_height_target: 0.27
+  stance_limit: 0.5
+  stance_cap: 1.0
+  gait_clock: true
+  gait_period: 0.35
+  foot_clearance_target: 0.08
+  heading_sigma: 0.25
+  heading_obs: false
+  heading_command: true
+  heading_command_gain: 0.5
+  heading_command_max: 1.0
+  heading_target_range:
+  - -0.52
+  - 0.52
+  leap_command: true
+  leap_clock: false
+  leap_pulse: true
+  leap_probability: 1.0
+  leap_time_range:
+  - 3.0
+  - 6.0
+  leap_phase_windows:
+  - - 0.09
+    - 0.2
+  - - 0.51
+    - 0.69
+  leap_duration: 1.32
+  leap_recovery: 1.0
+  leap_height_ref: 0.3
+  leap_min_flight: 0.1
+  reward_scales:
+    tracking_lin_vel: 1.0
+    tracking_ang_vel: 0.5
+    lin_vel_z: -2.0
+    ang_vel_xy: -0.05
+    orientation: -1.0
+    torques: -0.0002
+    action_rate: -0.01
+    feet_air_time: 0.0
+    diagonal_mismatch: 0.0
+    feet_support: 0.0
+    feet_slip: 0.0
+    default_pose: 0.0
+    base_height: 0.0
+    feet_stance_time: 0.0
+    trot_timing: 1.5
+    foot_clearance: 0.05
+    heading_hold: 0.0
+    leap_flight: 5.0
+    leap_height: 20.0
+    leap_landing: 20.0
+algorithm:
+  name: PPO
+  total_timesteps: 1000000
+  learning_rate: 3.0e-05
+  gamma: 0.99
+  batch_size: 2048
+  n_steps: 2048
+  n_envs: 8
+  n_epochs: 5
+  gae_lambda: 0.95
+  clip_range: 0.2
+  ent_coef: 0.0
+  log_std_init: 0.0
+  target_kl: 0.02
+  freeze_actor_steps: 0
+  fix_last_input_stats: true
+  policy_hidden_sizes:
+  - 256
+  - 256
+logging:
+  log_dir: runs/
+  save_dir: models/
+  save_every_steps: 100000
+init_from:
+  checkpoint: models/leap_flag_F2_20261207-091431_final.zip
+  parent_run_id: leap_flag_F2_20261207-091431

@@ -346,3 +346,51 @@ Running with no leap (`results/running_drift.json`): F1 1.322 m/s, |error| 0.056
 - Not RL fine-tuned yet.
 
 **Verdict (owner):** pending.
+
+---
+
+## F2 / F3 - RL fine-tune of the flag-only network F1 (2026-12-07) - run ids `leap_flag_F2_20261207-091431`, `leap_flag_F3_20261207-091632`
+
+**What:** the L3 / L4 recipe applied to F1 (A2). New env option `leap_pulse` (the leap input is 1.0 on the first leap step only;
+default off) and `configs/leap_flag_rl_config.yaml` (same as `leap_rl_config.yaml` otherwise: leap weights 5 / 20 / 20, 500-step
+episodes, leap in every episode). `scripts/check_leap_env.py` check (5): pulse values correct (0 wrong in 40 episodes) and F1 with the
+env's pulse reproduces its stored E2 leaps (20/20); all 5 checks pass; `check_env.py --quick` 3/3.
+**Commands:**
+```
+python src/train.py --config configs/leap_flag_rl_config.yaml --init-from models/leap_flag_F1_final.zip \
+  --set experiment_name=leap_flag_F2 --set algorithm.freeze_actor_steps=100000000 --timesteps 300000 --save-every 100000
+python src/train.py --config configs/leap_flag_rl_config.yaml --init-from models/leap_flag_F2_20261207-091431_final.zip \
+  --set experiment_name=leap_flag_F3 --set algorithm.learning_rate=0.00003 --timesteps 1000000 --save-every 100000
+```
+F2 = critic warm-up, actor frozen (300k steps, explained variance 0.921, final ep_rew_mean 1077.966; actor weights identical to F1,
+max difference 0.0). F3 = actor unfrozen, learning rate 3e-5, 1M steps (final ep_rew_mean 1132.994, ep_len_mean 484.4 of 500,
+so some training episodes still ended early).
+
+**Evaluation bug found and fixed (mine):** the first evaluation of F2 / F3 showed a collapse (F2 E1 success 2/20). Cause:
+`load_learner` took the input mode from `results/<name>/config.json`, which RL runs do not have (they save `config.yaml`), so the
+network got the clock instead of the pulse. F2's weights with the right input gave exactly F1's numbers. Fixed in
+`scripts/eval_leap_policy.py` (reads `leap_pulse` from `config.yaml`); every F2 / F3 number below comes from after the fix.
+While cleaning up I also deleted F1's `eval/*.json` by mistake (a too wide glob); I regenerated them with the same commands
+(deterministic; the F1 numbers reproduced).
+
+**Numbers (after the fix)**
+- F2, 20 episodes (`eval/E1.json`, `E2.json`): all criteria met, same as F1 (E2 combined 0.303 s / 0.155 m).
+- F3, 20 episodes: all criteria met (E1 combined 0.281 s / 0.147 m; E2 combined 0.298 s / 0.154 m, lowest upright 0.861).
+- F3 checkpoints (E2, combined, 20 episodes): every checkpoint 20/20, 0 falls; rise 0.153-0.156 m the whole time (F1 0.156), no trend;
+  forward 0.069-0.074 m; speed after rose from 1.417 to 1.466 m/s; lowest upright fell from 0.936 to 0.863 after 800k.
+- 100 paired E2 episodes (`eval/E2_n100.json`, `E2_n100chained.json`), F3 minus script (95 % CI): combined airborne -0.0090 s
+  (-0.0119 to -0.0061), rise -0.0050 m (-0.0072 to -0.0029), forward -0.0030 m (n.s.); chained airborne -0.0084 s, rise -0.0037 m
+  (-0.0051 to -0.0022), forward -0.0060 m (-0.0093 to -0.0027). F3 minus F1 (combined): airborne -0.0052 s, rise -0.0031 m (both worse), speed after +0.1018 m/s.
+- Falls in 100 E2 episodes: script 1, F1 1, F3 combined 2 (seeds 2046, 2056, both after the leap), F3 chained 3.
+- Run -> leap -> run, 100 episodes, 10 s after (`eval/chain_final.json`): minimum goal script 100, F3 chained 99, F3 combined 98
+  (1 and 2 falls); worst lowest-uprightness 0.914 / 0.472 / 0.455; heading change 6.68 / 5.04 / 4.83 deg.
+- Running with no leap (`results/running_drift.json`): F1 1.322 m/s, |error| 0.056, heading 1.52 deg; F2 same speed, heading 2.06 deg;
+  F3 1.403 m/s, |error| 0.040, heading 3.01 deg (Run R 1.359 / 0.019 / 1.66 deg).
+
+**What this shows, honestly:**
+- RL did not improve the flag-only leap. The leap got slightly lower and shorter in the air, falls went up a little (F1 1 -> F3 2-3 in 100),
+  and the network mostly learned to run faster after the leap (+0.10 m/s over F1). No checkpoint was better than F1 on rise.
+- So the flag-only version is best as the imitation network F1; the clock version with RL (L4) stays the final model.
+- Not tested: other RL settings (rewards, learning rates), several seeds.
+
+**Verdict (owner):** pending (suggestion: leave item 8 here and continue with P1).

@@ -105,6 +105,46 @@ def main():
            f"longest airborne stretch identical to the stored flight in {sum(l == t for l, t in zip(longest, stored))}/20 episodes "
            f"(mean {np.mean(longest):.3f} s vs stored {np.mean(stored):.3f} s); the env's leap_flight counts all airborne steps in the "
            f"window: mean {np.mean(counted):.3f} s")
+    # (5) flag-only env: leap input is 1.0 on the first leap step only, and F1 reproduces its stored E2 leaps
+    with open(ROOT / "configs/leap_flag_rl_config.yaml") as f:
+        flag_cfg = yaml.safe_load(f)["env"]
+    p_env = QuadrupedEnv.from_config({**flag_cfg, "max_episode_steps": 1000})
+    bad, ones = 0, 0
+    for seed in range(40):
+        p_env.reset(seed=seed)
+        s = p_env.leap_start_step
+        for k in range(s + 80):
+            obs, _, term, trunc, _ = p_env.step(np.zeros(12))
+            want = 1.0 if (k + 1) == s else 0.0
+            ones += int(obs[50] == 1.0)
+            bad += int(abs(obs[50] - want) > 1e-9)
+            if term or trunc:
+                break
+    F1 = json.load(open(ROOT / "results/leap_flag_F1/eval/E2.json"))["combined"]["per_episode"]
+    f1 = load_learner("leap_flag_F1")
+    same = 0
+    for row in F1:
+        obs, _ = p_env.reset(seed=row["seed"])
+        p_env.leap_start_step = row["trigger_step"]
+        obs = p_env._get_obs()
+        air = []
+        for _ in range(row["trigger_step"] + 66 + 100):
+            obs, _, term, trunc, info = p_env.step(f1(obs[:50], obs[50]))
+            air.append(bool(info["airborne"]))
+            if term or trunc:
+                break
+        s0, best, k = row["trigger_step"], 0, 0
+        while k < len(air):
+            if air[k] and s0 <= k < s0 + 66:
+                j = k
+                while j < len(air) and air[j]:
+                    j += 1
+                best, k = max(best, j - k), j
+            else:
+                k += 1
+        same += int(round(best * p_env.dt, 2) == row["flight_s"])
+    report("(5) flag-only env: pulse values and F1 reproduces E2", bad == 0 and ones > 0 and same == len(F1),
+           f"{bad} wrong pulse values over 40 episodes ({ones} ones); F1's longest airborne stretch identical to the stored flight in {same}/{len(F1)}")
     print(f"\n{sum(results)}/{len(results)} checks passed")
     sys.exit(0 if all(results) else 1)
 

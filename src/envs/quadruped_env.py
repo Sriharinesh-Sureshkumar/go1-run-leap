@@ -172,6 +172,7 @@ class QuadrupedEnv(gym.Env):
         leap_height_ref=0.30,
         leap_min_flight=0.1,
         leap_clock=False,
+        leap_pulse=False,
         leap_phase_windows=None,
         min_base_height=0.15,
         max_tilt_deg=60.0,
@@ -225,6 +226,9 @@ class QuadrupedEnv(gym.Env):
         self.leap_min_flight = leap_min_flight            # leap_landing: flight (s) needed in the window to count as a leap
         self.leap_clock = bool(leap_clock)                # the leap input is a clock (0 outside the window, then (k+1)/window steps) instead of 0/1
         self.leap_phase_windows = None if leap_phase_windows is None else [tuple(w) for w in leap_phase_windows]
+        self.leap_pulse = bool(leap_pulse)                # flag-only: the leap input is 1.0 on the first leap step only, else 0
+        if self.leap_pulse and (not self.leap_command or self.leap_clock):
+            raise ValueError("leap_pulse needs leap_command: true and leap_clock: false")
         if self.leap_clock and not self.leap_command:
             raise ValueError("leap_clock needs leap_command: true (it replaces the 0/1 leap signal by a clock)")
         if self.leap_phase_windows is not None and not self.leap_command:
@@ -365,6 +369,8 @@ class QuadrupedEnv(gym.Env):
         if self.leap_command:
             if self.leap_clock:
                 parts.append([self._leap_clock_value()])
+            elif self.leap_pulse:
+                parts.append([1.0 if self.leap_phase() == "window" and self.step_count == self.leap_start_step else 0.0])
             else:
                 parts.append([1.0 if self.leap_phase() == "window" else 0.0])
         return np.concatenate(parts).astype(np.float32)

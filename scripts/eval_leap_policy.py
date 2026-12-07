@@ -43,8 +43,15 @@ def load_learner(name, tag="final"):
     norm = VecNormalize.load(str(ROOT / "models" / f"{name}_vecnormalize_{tag}.pkl"), DummyVecEnv([lambda: DummyEnv(51)]))
     norm.training = False
 
-    cfg = ROOT / "results" / name / "config.json"
-    mode = json.load(open(cfg)).get("input_mode", "clock") if cfg.exists() else "clock"
+    mode = "clock"
+    cfg_json, cfg_yaml = ROOT / "results" / name / "config.json", None
+    if cfg_json.exists():  # imitation runs (train_leap_clone.py)
+        mode = json.load(open(cfg_json)).get("input_mode", "clock")
+    else:  # RL runs (src/train.py) save config.yaml; leap_pulse: true there means the flag-only input
+        import yaml
+        cfg_yaml = ROOT / "results" / name / "config.yaml"
+        if cfg_yaml.exists():
+            mode = "pulse" if yaml.safe_load(open(cfg_yaml)).get("env", {}).get("leap_pulse") else "clock"
 
     def act(obs, clock):
         x = np.concatenate([obs, [clock]]).astype(np.float32)
